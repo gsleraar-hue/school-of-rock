@@ -172,6 +172,7 @@
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
     if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png`; }
+    if (audio.paused && audioId !== p.id) { audio.preload = 'auto'; audio.src = `audio/${p.id}.mp3`; audioId = p.id; audio.load(); }   // fragment alvast laden
     $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); return; } if (audioId !== p.id) { audio.src = `audio/${p.id}.mp3`; audioId = p.id; } setPlaying(true); audio.play().catch(e => { if (e.name !== 'AbortError') { setPlaying(false); if (e.name === 'NotAllowedError') toast(T('Klik nog een keer om te luisteren')); } }); };
     const m = baseMap('mini', { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, attributionControl: true }).setView([p.lat, p.lon], 16);
     L.marker([p.lat, p.lon], { icon: pinIcon(p, true), alt: p.name }).addTo(m);
