@@ -213,7 +213,7 @@
       this.recDest = this.ac.createMediaStreamDestination(); this.master.connect(this.recDest);
       return this.ac;
     }
-    stopAudio() { if (this.src) { try { this.src.stop(); } catch (e) { } this.src = null; } this.srcIdx = -1; if (this.own) { try { this.own.stop(); } catch (e) { } this.own = null; } }
+    stopAudio() { if (this.src) { try { this.src.stop(); } catch (e) { } this.src = null; } this.srcIdx = -1; if (this.crackleSrc) { try { this.crackleSrc.stop(); } catch (e) { } this.crackleSrc = null; } if (this.own) { try { this.own.stop(); } catch (e) { } this.own = null; } }
     syncAudio(seg, local) {
       if (!this.ac || !this.playing) return;
       const ac = this.ac, now = ac.currentTime;
@@ -226,24 +226,43 @@
         return;
       }
       if (!this.opts.music) return;
-      const want = seg.type === 'stop' ? seg.i : -1;
+      // muziek loopt door tijdens de vlucht naar de volgende plek en zakt daar weg
+      const k = this.segs.indexOf(seg), prv = this.segs[k - 1];
+      const stopSeg = seg.type === 'stop' ? seg : (seg.type === 'fly' && prv && prv.type === 'stop' ? prv : null);
+      const want = stopSeg ? stopSeg.i : -1;
+      this.ensureCrackle();
       if (want !== this.srcIdx) {
         if (this.src) { const old = this.src, og = this.srcG; og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(og.gain.value, now); og.gain.linearRampToValueAtTime(0, now + .5); old.stop(now + .6); this.src = null; }
         this.srcIdx = -1;
         if (want >= 0) {
           const buf = this.audioBuf(want);
           if (buf) {
-            const s = ac.createBufferSource(); s.buffer = buf; const g = ac.createGain(); s.connect(g); g.connect(this.master);
-            const off = clamp(local, 0, buf.duration - 1), rest = seg.dur - local;
-            g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.9, now + Math.min(1, rest / 3));
-            g.gain.setValueAtTime(.9, now + Math.max(0, rest - 1.6)); g.gain.linearRampToValueAtTime(0, now + Math.max(.1, rest - .2));
-            s.start(now, off); s.stop(now + rest + .1); this.src = s; this.srcG = g; this.srcIdx = want;
+            const nx = this.segs[this.segs.indexOf(stopSeg) + 1];
+            const w0 = stopSeg.t0, sEnd = stopSeg.t0 + stopSeg.dur, w1 = nx && nx.type === 'fly' ? nx.t0 + nx.dur : sEnd;
+            const pts = [[w0, 0], [w0 + 1, .9], [sEnd - .6, .9], [sEnd + .6, .5], [Math.max(sEnd + .7, w1 - 1.4), .5], [w1 - .05, 0]];
+            const v = t => { for (let j = 1; j < pts.length; j++) if (t <= pts[j][0]) { const [a0, b0] = pts[j - 1], [a1, b1] = pts[j]; return b0 + (b1 - b0) * clamp((t - a0) / Math.max(1e-3, a1 - a0), 0, 1); } return 0; };
+            const s = ac.createBufferSource(); s.buffer = buf; s.loop = w1 - w0 > buf.duration; const g = ac.createGain(); s.connect(g); g.connect(this.master);
+            const T = this.T; g.gain.setValueAtTime(v(T), now);
+            pts.forEach(([t, val]) => { if (t > T) g.gain.linearRampToValueAtTime(val, now + (t - T)); });
+            s.start(now, (T - w0) % buf.duration); s.stop(now + (w1 - T) + .1); this.src = s; this.srcG = g; this.srcIdx = want;
+            if (seg.type === 'stop' && T - w0 < .35) this.needle(now);
           }
         }
       }
     }
-
-    /* --- besturing --- */
+    /* geluid van een plaat: zacht geknister onder de reis en een naald bij elke landing (zelf gemaakt, geen rechten) */
+    noiseBuf(sec, fn) { const ac = this.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = fn(i / ac.sampleRate, i); } return b; }
+    ensureCrackle() {
+      if (this.crackleSrc) return; const ac = this.ac;
+      if (!this.crackleBuf) { let lp = 0; this.crackleBuf = this.noiseBuf(6, () => { lp = lp * .97 + (Math.random() * 2 - 1) * .03; const pop = Math.random() < .0006 ? (Math.random() * 2 - 1) * .9 : 0; return lp * .5 + pop; }); }
+      const s = ac.createBufferSource(); s.buffer = this.crackleBuf; s.loop = true; const g = ac.createGain(); g.gain.value = 0; s.connect(g); g.connect(this.master);
+      s.start(); g.gain.linearRampToValueAtTime(.16, ac.currentTime + 1.5); this.crackleSrc = s;
+    }
+    needle(at) {
+      const ac = this.ac;
+      if (!this.needleBuf) this.needleBuf = this.noiseBuf(1.1, t => { const thump = Math.sin(2 * Math.PI * 55 * t) * Math.exp(-t * 18) * .8; const hiss = (Math.random() * 2 - 1) * Math.exp(-t * 9) * .25; const pop = Math.random() < .002 ? (Math.random() * 2 - 1) * .7 : 0; return thump + hiss + pop * Math.exp(-t * 2); });
+      const s = ac.createBufferSource(); s.buffer = this.needleBuf; const g = ac.createGain(); g.gain.value = .55; s.connect(g); g.connect(this.master); s.start(at);
+    }
     play() {
       this.ensureAudio(); this.ac.resume();
       if (this.T >= this.total - .05) this.seek(0);
@@ -300,6 +319,7 @@
     }
     acc(i) { const p = this.places[i]; return (p && p.color) || BLUE; }
     label(text, x, y, size, color, spacing) { const ctx = this.ctx; ctx.font = `500 ${size}px "IBM Plex Mono"`; ctx.letterSpacing = (spacing || 3) + 'px'; ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.letterSpacing = '0px'; }
+    labelWidth(text, size, spacing) { const ctx = this.ctx; ctx.save(); ctx.font = `500 ${size}px "IBM Plex Mono"`; ctx.letterSpacing = (spacing || 3) + 'px'; const w = ctx.measureText(text).width; ctx.restore(); return w; }
     display(size, stretch) { const ctx = this.ctx; ctx.font = `900 ${size}px Archivo`; ctx.fontStretch = stretch || 'extra-condensed'; }
     drawFlight(seg, lt, view) {
       const ctx = this.ctx, q = lt / seg.dur;
@@ -317,9 +337,10 @@
       const p = this.places[seg.i], al = ease(lt / .6) * (1 - ease((lt - seg.dur + .5) / .5));
       ctx.save(); ctx.globalAlpha = al;
       this.display(84); const name = p.city.toUpperCase(), w2 = ctx.measureText(name).width;
-      const bw = Math.max(w2, 300) + 96, bx = 80, by = H - 230;
+      const lab = (window.T || (s => s))('OP WEG NAAR · ') + p.country.toUpperCase(), w1 = this.labelWidth(lab, 22);
+      const bw = Math.max(w2 - 2, w1, 300) + 88, bx = 80, by = H - 230;
       ctx.fillStyle = BG; ctx.fillRect(bx, by, bw, 150); ctx.fillStyle = col; ctx.fillRect(bx, by, bw, 10);
-      this.label('OP WEG NAAR · ' + p.country.toUpperCase(), bx + 44, by + 58, 22, 'rgba(243,241,236,.75)');
+      this.label(lab, bx + 44, by + 58, 22, 'rgba(243,241,236,.75)');
       this.display(84); ctx.fillStyle = FG; ctx.fillText(name, bx + 42, by + 132);
       ctx.restore();
     }
@@ -356,9 +377,9 @@
           ctx.strokeStyle = col; ctx.lineWidth = 8;
           [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(x + sx * r, y + sy * (r - c)); ctx.lineTo(x + sx * r, y + sy * r); ctx.lineTo(x + sx * (r - c), y + sy * r); ctx.stroke(); });
           ctx.font = '400 44px Archivo'; ctx.fontStretch = 'normal';
-          const txt = look.tekst.replace(/^Kijk:\s*/i, '').replace(/^./, c => c.toUpperCase()), lines = wrap(ctx, txt, 900), bh = 70 + lines.length * 56 + 30, bx = 80, by = H - 80 - bh;
-          ctx.fillStyle = BG; ctx.fillRect(bx, by, 1000, bh); ctx.fillStyle = col; ctx.fillRect(bx, by, 12, bh);
-          this.label('KIJK', bx + 46, by + 58, 26, col, 8);
+          const txt = look.tekst.replace(/^(Kijk|Look):\s*/i, '').replace(/^./, c => c.toUpperCase()), lines = wrap(ctx, txt, 900), bh = 70 + lines.length * 56 + 30, bx = 80, by = H - 80 - bh;
+          const lw = Math.max(this.labelWidth((window.T || (s => s))('KIJK'), 26, 8), ...lines.map(l => ctx.measureText(l).width)) + 92; ctx.fillStyle = BG; ctx.fillRect(bx, by, lw, bh); ctx.fillStyle = col; ctx.fillRect(bx, by, 12, bh);
+          this.label((window.T || (s => s))('KIJK'), bx + 46, by + 58, 26, col, 8);
           ctx.fillStyle = FG; ctx.font = '400 44px Archivo'; lines.forEach((l, i) => ctx.fillText(l, bx + 46, by + 116 + i * 56));
           ctx.restore();
         }
@@ -379,9 +400,9 @@
           const la = g0 * (1 - back);
           if (la > 0) {
             ctx.save(); ctx.globalAlpha = la; ctx.font = '400 44px Archivo'; ctx.fontStretch = 'normal';
-            const lab = sil.label || '', w = Math.max(ctx.measureText(lab).width, 300) + 92, bx = 80, by = H - 230;
+            const lab = sil.label || '', ttl = (window.T || (s => s))('OP DE HOES'), w = Math.max(ctx.measureText(lab).width, this.labelWidth(ttl, 24, 6), 300) + 92, bx = 80, by = H - 230;
             ctx.fillStyle = BG; ctx.fillRect(bx, by, w, 150); ctx.fillStyle = col; ctx.fillRect(bx, by, w, 10);
-            this.label('OP DE HOES', bx + 46, by + 62, 24, col, 6); ctx.fillStyle = FG; ctx.font = '400 44px Archivo'; ctx.fontStretch = 'normal'; ctx.fillText(lab, bx + 46, by + 120);
+            this.label((window.T || (s => s))('OP DE HOES'), bx + 46, by + 62, 24, col, 6); ctx.fillStyle = FG; ctx.font = '400 44px Archivo'; ctx.fontStretch = 'normal'; ctx.fillText(lab, bx + 46, by + 120);
             ctx.restore();
           }
         }
@@ -405,19 +426,28 @@
       if (kopA > 0) this.titleBlock(p, seg, n, col, kopA, true);
     }
     titleBlock(p, seg, n, col, ta, withKop) {
-      const ctx = this.ctx, x = 80, bw = withKop ? 880 : 1060; ctx.save(); ctx.globalAlpha = ta; ctx.translate(0, (1 - ta) * 30);
-      ctx.font = '400 38px Archivo'; ctx.fontStretch = 'normal'; const kop = withKop && p.kop ? wrap(ctx, p.kop, bw - 100) : [];
+      // eerst alles meten, dan pas het vlak tekenen: zo loopt geen regel uit het vak
+      const ctx = this.ctx, x = 80, bw = withKop ? 880 : 1060, inner = bw - 92; ctx.save(); ctx.globalAlpha = ta; ctx.translate(0, (1 - ta) * 30);
+      ctx.font = '400 38px Archivo'; ctx.fontStretch = 'normal'; const kop = withKop && p.kop ? wrap(ctx, p.kop, inner) : [];
       const size = withKop ? 96 : 150;
-      let nmSize = size; this.display(nmSize); let nm = wrap(ctx, p.name.toUpperCase(), bw - 90); if (nm.length > 2) { nmSize = Math.round(size * .72); this.display(nmSize); nm = wrap(ctx, p.name.toUpperCase(), bw - 90).slice(0, 2); }
+      let nmSize = size, nm; for (;;) { this.display(nmSize); nm = wrap(ctx, p.name.toUpperCase(), inner); if ((nm.length <= 2 && nm.every(l => ctx.measureText(l).width <= inner)) || nmSize < 48) break; nmSize = Math.round(nmSize * .9); }
       const lh = nmSize * .93;
-      const bh = 84 + nm.length * lh + 70 + (kop.length ? 26 + kop.length * 48 : 0) + 44, y = H - 72 - bh;
+      let lab = `${String(seg.i + 1).padStart(2, '0')}/${n}  ${p.city.toUpperCase()}, ${p.country.toUpperCase()}`;
+      if (this.labelWidth(lab, 24) > inner) lab = `${String(seg.i + 1).padStart(2, '0')}/${n}  ${p.city.toUpperCase()}`;
+      let artSize = 46; const art = p.artist.toUpperCase();
+      for (;;) { ctx.font = `800 ${artSize}px Archivo`; ctx.fontStretch = 'condensed'; if (ctx.measureText(art).width <= inner || artSize < 28) break; artSize -= 2; }
+      const aw = ctx.measureText(art + '  ').width;
+      ctx.font = '400 40px Archivo'; ctx.fontStretch = 'normal'; const alb = `${p.album} (${p.year})`;
+      const albLines = aw + ctx.measureText(alb).width <= inner ? null : wrap(ctx, alb, inner);
+      const bh = 84 + nm.length * lh + 62 + (albLines ? albLines.length * 50 : 0) + (kop.length ? 26 + kop.length * 48 : 0) + 40, y = H - 72 - bh;
       ctx.fillStyle = BG; ctx.fillRect(x, y, bw, bh); ctx.fillStyle = col; ctx.fillRect(x, y, bw, 12);
-      let yy = y + 70; this.label(`${String(seg.i + 1).padStart(2, '0')}/${n}  ${p.city.toUpperCase()}, ${p.country.toUpperCase()}`, x + 46, yy, 24, 'rgba(243,241,236,.75)');
+      let yy = y + 70; this.label(lab, x + 46, yy, 24, 'rgba(243,241,236,.75)');
       this.display(nmSize); ctx.fillStyle = FG; nm.forEach(l => { yy += lh; ctx.fillText(l, x + 42, yy); });
-      yy += 62; ctx.font = '800 46px Archivo'; ctx.fontStretch = 'condensed'; ctx.fillStyle = col;
-      const art = p.artist.toUpperCase(); ctx.fillText(art, x + 46, yy); const aw = ctx.measureText(art + '  ').width;
-      ctx.font = '400 40px Archivo'; ctx.fontStretch = 'normal'; ctx.fillStyle = 'rgba(243,241,236,.85)'; const alb = `${p.album} (${p.year})`; if (aw + ctx.measureText(alb).width < bw - 90) ctx.fillText(alb, x + 46 + aw, yy); else { yy += 50; ctx.fillText(alb, x + 46, yy); }
+      yy += 62; ctx.font = `800 ${artSize}px Archivo`; ctx.fontStretch = 'condensed'; ctx.fillStyle = col; ctx.fillText(art, x + 46, yy);
+      ctx.font = '400 40px Archivo'; ctx.fontStretch = 'normal'; ctx.fillStyle = 'rgba(243,241,236,.85)';
+      if (!albLines) ctx.fillText(alb, x + 46 + aw, yy); else albLines.forEach(l => { yy += 50; ctx.fillText(l, x + 46, yy); });
       if (kop.length) { yy += 26; ctx.font = '400 38px Archivo'; ctx.fillStyle = FG; kop.forEach(l => { yy += 48; ctx.fillText(l, x + 46, yy); }); }
+      this.lastBox = { x, y, w: bw, h: bh, bottom: yy };
       ctx.restore();
     }
     drawTitle(lt, d, intro) {
@@ -427,7 +457,7 @@
       ctx.fillStyle = 'rgba(8,8,8,.82)'; ctx.fillRect(0, 0, W, H);
       const yrs = this.places.map(p => p.year), n = this.places.length, x = 150;
       ctx.fillStyle = BLUE; ctx.fillRect(x, 250, 120, 16);
-      this.label(intro ? `EEN REIS LANGS ${n} PLEKKEN · ${Math.min(...yrs)}–${Math.max(...yrs)}` : 'EINDE VAN DE REIS', x, 330, 30, FG, 6);
+      this.label(intro ? `${(window.T || (s => s))('EEN REIS LANGS')} ${n} ${(window.T || (s => s))('PLEKKEN')} · ${Math.min(...yrs)}–${Math.max(...yrs)}` : (window.T || (s => s))('EINDE VAN DE REIS'), x, 330, 30, FG, 6);
       this.display(300); ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', x - 8, 600);
       ctx.fontStretch = 'normal'; ctx.font = '400 50px Archivo'; ctx.fillStyle = 'rgba(243,241,236,.85)';
       ctx.fillText(intro ? 'Waar de muziekgeschiedenis werd gemaakt' : 'Alle plekken, verhalen en bezoektips op ' + this.opts.url, x, 700);
@@ -437,11 +467,12 @@
     drawBrand(seg, lt) {
       if (seg.type === 'intro' || seg.type === 'outro') return;
       const ctx = this.ctx; ctx.save();
-      ctx.fillStyle = BG; ctx.fillRect(64, 56, 300, 64);
-      drawVinyl(ctx, 98, 88, 20, this.T * 3, seg.i >= 0 ? this.acc(seg.i) : BLUE);
-      this.display(40); ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', 132, 104);
+      const pad = 22, x0 = 64; this.display(40); const tw = ctx.measureText('PLAATPLEKKEN').width;
+      ctx.fillStyle = BG; ctx.fillRect(x0, 56, pad + 40 + 16 + tw + pad, 64);
+      drawVinyl(ctx, x0 + pad + 20, 88, 20, this.T * 3, seg.i >= 0 ? this.acc(seg.i) : BLUE);
+      this.display(40); ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', x0 + pad + 40 + 16, 103);
       ctx.fontStretch = 'normal'; ctx.font = '400 18px Archivo'; ctx.fillStyle = 'rgba(243,241,236,.7)'; ctx.textAlign = 'right';
-      ctx.fillText('Kaart © OpenStreetMap-bijdragers', W - 24, H - 18);
+      ctx.fillText((window.T || (s => s))('Kaart © OpenStreetMap-bijdragers'), W - 24, H - 18);
       ctx.restore();
     }
 
@@ -451,7 +482,7 @@
       return c.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || null;
     }
     async record(onprogress) {
-      const type = Player.recFormat(); if (!type) throw new Error('Deze browser kan geen video opnemen. Gebruik Chrome of Edge.');
+      const type = Player.recFormat(); if (!type) throw new Error((window.T || (s => s))('Deze browser kan geen video opnemen. Gebruik Chrome of Edge.'));
       this.pause(); this.seek(0); this.ensureAudio(); await this.ac.resume();
       await this.prepare(p => onprogress && onprogress({ phase: 'laden', p }));
       const stream = this.cv.captureStream(30);

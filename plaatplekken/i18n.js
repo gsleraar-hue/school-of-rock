@@ -1,0 +1,109 @@
+/* Plaatplekken – taal (nl/en). Laden na data.js en data-en.js, vóór tour.js en app.js. */
+(function () {
+  'use strict';
+  const qs = new URLSearchParams(location.search).get('lang');
+  let stored = null; try { stored = localStorage.getItem('pp-lang'); } catch (e) { }
+  const auto = /^nl\b/i.test(navigator.language || 'nl') ? 'nl' : 'en';
+  const LANG = qs === 'en' || qs === 'nl' ? qs : stored === 'en' || stored === 'nl' ? stored : auto;
+  if (qs) try { localStorage.setItem('pp-lang', qs); } catch (e) { }
+  window.LANG = LANG;
+  document.documentElement.lang = LANG;
+
+  const EN = {
+    // algemeen
+    '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers': '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    'Open voor bezoek': 'Open to visitors', 'Alleen met rondleiding of op bepaalde dagen': 'Only on a tour or on certain days',
+    'Alleen van buiten te zien': 'Only visible from outside', 'Oorspronkelijke plek verdwenen': 'Original site has gone',
+    'In mijn reis': 'In my trip', 'Mee op reis': 'Add to trip', 'staat in je reis': 'is in your trip', 'uit je reis gehaald': 'removed from your trip',
+    'Lees het verhaal →': 'Read the story →', 'Hoes van': 'Sleeve of', 'nu': 'today',
+    // voorpagina
+    'plekken': 'places', 'plek': 'place', 'tot': 'to', 'steden': 'cities', 'landen': 'countries', 'land': 'country', 'jaar muziek': 'years of music',
+    'Waar de muziek werd <em>gemaakt</em>': 'Where the music was <em>made</em>',
+    'Een zebrapad in Londen, een studio in Memphis, een besneeuwde straat in New York. Ontdek de plekken achter beroemde platen, lees wat daar gebeurde en zet je eigen reis langs de plekken in elkaar.':
+      'A zebra crossing in London, a studio in Memphis, a snowy street in New York. Discover the places behind famous records, read what happened there and put together your own trip past them.',
+    'Speel de hele reis': 'Play the whole trip', 'Naar de kaart': 'To the map', 'De kaart': 'The map', 'Zoom in tot op de stoep': 'Zoom in to the pavement',
+    'Filter op tijd': 'Filter by time', 'Alles': 'All', 'jaren': 'the', 'Kaart met alle plekken': 'Map of all places',
+    'Op volgorde van jaar': 'In order of year', 'Alle plekken': 'All places',
+    'Kies wat je wilt zien en zet het in je reis. Die kun je afspelen en als video opslaan.': 'Pick what you want to see and add it to your trip. You can play it back and save it as a video.',
+    'Bekijk alle': 'See all',
+    // lijst
+    'Zoek op artiest, plaat of stad': 'Search by artist, record or city', 'Zoeken': 'Search', 'Land': 'Country', 'Alle landen': 'All countries',
+    'Sorteren': 'Sort', 'Op jaartal': 'By year', 'Op naam': 'By name', 'Op stad': 'By city', 'Niets gevonden. Probeer een andere zoekterm.': 'Nothing found. Try another search.',
+    // plekpagina
+    'Pauze': 'Pause', 'Luister naar een stukje': 'Listen to a snippet', 'Ontdek de plek': 'Discover the place', 'Kijk goed': 'Look closely',
+    'Wat je op de foto van nu nog terugziet van het verhaal.': 'What you can still see of the story in today\u2019s photo.',
+    'Kijkpunt': 'Point', 'Op de hoes': 'On the sleeve', 'Silhouet': 'Silhouette', 'TOEN': 'THEN', 'NU': 'NOW',
+    'Schuif tussen de hoes van toen en de plek nu': 'Slide between the sleeve then and the place now',
+    '← Alle plekken': '← All places', 'Bezoeken': 'Visiting', 'Erheen': 'Getting there', 'Adres': 'Address', 'Wat kun je zien': 'What you can see', 'Tip': 'Tip',
+    'Open in Google Maps ↗': 'Open in Google Maps ↗', 'Kaart van': 'Map of', 'In de buurt': 'Nearby', 'Vorige en volgende plek': 'Previous and next place',
+    'Dit fragment kan niet worden afgespeeld': 'This snippet cannot be played', 'Klik nog een keer om te luisteren': 'Click again to listen', 'Deze plek bestaat niet': 'This place does not exist', 'Bekijk alle plekken': 'See all places',
+    // reis
+    'Mijn reis': 'My trip', 'Stel je reis samen': 'Put your trip together', 'Je reis is nog leeg': 'Your trip is still empty',
+    'Klik bij een plek op <b>Mee op reis</b>. Hier zie je daarna alles per land en stad, met een wandelroute in Google Maps. Je kunt je reis ook afspelen en als video opslaan.':
+      'Click <b>Add to trip</b> on a place. Here you will then see everything by country and city, with a walking route in Google Maps. You can also play your trip and save it as a video.',
+    'Of begin met een stad:': 'Or start with a city:', 'in': 'in', 'Speel mijn reis': 'Play my trip', 'Reis leegmaken': 'Clear trip',
+    'Wandelroute in Google Maps ↗': 'Walking route in Google Maps ↗', 'Op de kaart ↗': 'On the map ↗', 'uit je reis halen': 'remove from your trip',
+    'Wil je alle plekken uit je reis halen?': 'Remove all places from your trip?',
+    'Plaatplekken – waar de muziek werd gemaakt': 'Plaatplekken – where the music was made',
+    // speler
+    'De hele reis': 'The whole trip', 'De reis wordt klaargezet…': 'Getting the trip ready…', 'Afspelen': 'Play',
+    'Je eigen muziek klinkt onder de hele reis': 'Your own music now plays under the whole trip', 'Dit geluidsbestand kan niet worden gelezen': 'This audio file cannot be read', 'Eigen: ': 'Own: ',
+    'Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.': 'This browser cannot record video. Use Chrome or Edge on a computer.',
+    'De opname duurt net zo lang als de reis: ongeveer': 'The recording takes as long as the trip: about', 'minuut': 'minute', 'minuten': 'minutes',
+    'Laat dit tabblad open en zichtbaar tot de opname klaar is. Beginnen?': 'Keep this tab open and visible until the recording is done. Start?',
+    'Stop opname': 'Stop recording', 'Kaart en beelden laden…': 'Loading map and images…', 'Video opgeslagen als': 'Video saved as', 'Opnemen als video': 'Record as video',
+    // video
+    'OP WEG NAAR · ': 'ON THE WAY TO · ', 'KIJK': 'LOOK', 'OP DE HOES': 'ON THE SLEEVE', 'EEN REIS LANGS': 'A TRIP PAST', 'PLEKKEN': 'PLACES',
+    'EINDE VAN DE REIS': 'END OF THE TRIP', 'Kaart © OpenStreetMap-bijdragers': 'Map © OpenStreetMap contributors',
+    'Deze browser kan geen video opnemen. Gebruik Chrome of Edge.': 'This browser cannot record video. Use Chrome or Edge.',
+  };
+  const T = s => LANG === 'en' && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+  window.T = T;
+
+  /* gegevens: Engelse teksten en namen invoegen */
+  const CITY = { 'Londen': 'London', 'Den Haag (Scheveningen)': 'The Hague (Scheveningen)', 'Berlijn': 'Berlin', 'Tokio': 'Tokyo' };
+  const COUNTRY = { 'Australië': 'Australia', 'Brazilië': 'Brazil', 'Cuba': 'Cuba', 'Duitsland': 'Germany', 'IJsland': 'Iceland', 'India': 'India', 'Jamaica': 'Jamaica', 'Japan': 'Japan', 'Nederland': 'Netherlands', 'Nigeria': 'Nigeria', 'Verenigd Koninkrijk': 'United Kingdom', 'Verenigde Staten': 'United States', 'Zwitserland': 'Switzerland' };
+  const KIND = { 'Plaat': 'Album', 'Liveplaat': 'Live album', 'Single': 'Single' };
+  if (LANG === 'en' && window.PLEKKEN) {
+    const tr = window.PLEKKEN_EN || {};
+    window.PLEKKEN.forEach(p => {
+      p.city = CITY[p.city] || p.city; p.country = COUNTRY[p.country] || p.country; if (p.kind) p.kind = KIND[p.kind] || p.kind;
+      const e = tr[p.id]; if (!e) return;
+      ['name', 'kop', 'story'].forEach(k => { if (e[k]) p[k] = e[k]; });
+      if (e.sections && e.sections.length) p.sections = e.sections;
+      if (e.look && p.look) p.look = p.look.map((l, i) => e.look[i] && e.look[i].tekst ? Object.assign({}, l, { tekst: e.look[i].tekst }) : l);
+      if (e.silLabel && p.sil) p.sil = Object.assign({}, p.sil, { label: e.silLabel });
+      if (e.visit && p.visit) p.visit = Object.assign({}, p.visit, e.visit, { status: p.visit.status });
+    });
+  }
+
+  /* vaste teksten in index.html */
+  const set = (sel, txt, attr) => document.querySelectorAll(sel).forEach(el => { if (attr) el.setAttribute(attr, txt); else el.textContent = txt; });
+  if (LANG === 'en') {
+    document.title = EN['Plaatplekken – waar de muziek werd gemaakt'];
+    const md = document.querySelector('meta[name=description]'); if (md) md.content = 'A trip past the places where famous records were recorded, photographed and played. With a map, stories, visiting tips and a playable trip.';
+    set('.skip', 'Skip to content'); set('.logo', 'Plaatplekken, to the front page', 'aria-label'); set('.nav', 'Main menu', 'aria-label');
+    set('.nav [data-nav=home]', 'Map'); set('.nav [data-nav=plekken]', 'All places');
+    const r = document.querySelector('.nav [data-nav=reis]'); if (r) r.firstChild.textContent = 'My trip ';
+    const hb = document.querySelector('header [data-play=all]'); if (hb) hb.lastChild.textContent = 'Play the trip';
+    const f = document.querySelector('.foot p'); if (f) f.innerHTML = '<strong>Plaatplekken</strong> is a trip past places where music history was written. Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.';
+    set('#player', 'Play the trip', 'aria-label'); set('#plClose', 'Close', 'aria-label'); set('#plTitle', 'The trip'); set('#tour', 'Trip past the places', 'aria-label');
+    set('#plBusyText', 'Loading…'); set('#plCancel', 'Stop recording'); set('#plPrev', 'Previous place', 'aria-label'); set('#plPlay', 'Play', 'aria-label');
+    set('#plNext', 'Next place', 'aria-label'); set('#plSeek', 'Position in the trip', 'aria-label'); set('#plFull', 'Full screen');
+    const lab = (id, t) => { const s = document.getElementById(id); if (s && s.parentNode.firstChild.nodeType === 3) s.parentNode.firstChild.textContent = t + ' '; };
+    lab('plStop', 'Per place'); lab('plOrder', 'Order'); lab('plMusic', 'Music');
+    const o = (id, v, t) => { const x = document.querySelector(`#${id} option[value="${v}"]`); if (x) x.textContent = t; };
+    o('plOrder', 'jaar', 'By year'); o('plOrder', 'route', 'As a route'); o('plMusic', 'on', 'Snippets'); o('plMusic', 'off', 'Off'); o('plMusic', 'own', 'Own music…');
+    const rec = document.getElementById('plRec'); if (rec) rec.lastChild.textContent = 'Record as video';
+    const n = document.getElementById('plNote'); if (n) n.innerHTML = 'Video in 1920×1080 for YouTube. Sleeves and music snippets are protected by copyright: YouTube may place a claim on them. If so, choose <em>Music: off</em> or your own music.';
+  }
+  /* taalknop */
+  const top = document.querySelector('header.top'), play = top && top.querySelector('[data-play=all]');
+  if (top) {
+    const other = LANG === 'en' ? 'nl' : 'en', a = document.createElement('a');
+    a.className = 'lang'; a.href = `?lang=${other}`; a.hreflang = other; a.lang = other; a.textContent = other.toUpperCase();
+    a.setAttribute('aria-label', other === 'en' ? 'English version' : 'Nederlandse versie');
+    a.addEventListener('click', e => { e.preventDefault(); try { localStorage.setItem('pp-lang', other); } catch (er) { } location.href = location.pathname + `?lang=${other}` + location.hash; });
+    top.insertBefore(a, play);
+  }
+})();

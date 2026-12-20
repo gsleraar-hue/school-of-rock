@@ -162,7 +162,8 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 .sect+.sect{margin-top:44px}
 .sect h2{font-size:clamp(36px,4vw,56px);margin-bottom:18px;display:flex;gap:16px;align-items:baseline}
 .sect h2 span{font:500 14px/1 var(--mono);color:var(--acc);letter-spacing:.08em}
-.looks,.onsleeve{margin-top:96px}
+.looks{margin-top:96px}
+.onsleeve{margin:0 0 72px}
 .look-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start}
 .look-photo{position:relative;margin:0}
 .look-photo img{width:100%;height:auto}

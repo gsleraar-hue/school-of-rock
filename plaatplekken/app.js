@@ -5,10 +5,10 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const P = window.PLEKKEN.slice().sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
   const byId = Object.fromEntries(P.map(p => [p.id, p]));
-  const main = $('#main');
+  const main = $('#main'), T = window.T || (s => s), EN = window.LANG === 'en';
   const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  const ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers';
-  const STATUS = { open: 'Open voor bezoek', beperkt: 'Alleen met rondleiding of op bepaalde dagen', buiten: 'Alleen van buiten te zien', verdwenen: 'Oorspronkelijke plek verdwenen' };
+  const ATTR = T('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers');
+  const STATUS = { open: T('Open voor bezoek'), beperkt: T('Alleen met rondleiding of op bepaalde dagen'), buiten: T('Alleen van buiten te zien'), verdwenen: T('Oorspronkelijke plek verdwenen') };
   const DEC = [[1950, '50s'], [1960, '60s'], [1970, '70s'], [1980, '80s'], [1990, '90s'], [2000, '00s']];
   let maps = [];
 
@@ -16,15 +16,15 @@
   let trip; try { trip = new Set(JSON.parse(localStorage.getItem('pp-reis') || '[]').filter(id => byId[id])); } catch (e) { trip = new Set(); }
   function saveTrip() { try { localStorage.setItem('pp-reis', JSON.stringify([...trip])); } catch (e) { } const b = $('#tripCount'); b.textContent = trip.size; b.hidden = !trip.size; }
   function toggleTrip(id) { trip.has(id) ? trip.delete(id) : trip.add(id); saveTrip(); $$(`.trip-toggle[data-id="${id}"]`).forEach(syncToggle); }
-  function syncToggle(b) { const on = trip.has(b.dataset.id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'In mijn reis' : 'Mee op reis'; }
-  const tripBtn = id => `<button type="button" class="trip-toggle" data-id="${id}" aria-pressed="false">Mee op reis</button>`;
-  document.addEventListener('click', e => { const b = e.target.closest('.trip-toggle'); if (b) { e.preventDefault(); toggleTrip(b.dataset.id); toast(trip.has(b.dataset.id) ? `${byId[b.dataset.id].name} staat in je reis` : `${byId[b.dataset.id].name} uit je reis gehaald`); } });
+  function syncToggle(b) { const on = trip.has(b.dataset.id); b.setAttribute('aria-pressed', on); b.textContent = on ? T('In mijn reis') : T('Mee op reis'); }
+  const tripBtn = id => `<button type="button" class="trip-toggle" data-id="${id}" aria-pressed="false">${T('Mee op reis')}</button>`;
+  document.addEventListener('click', e => { const b = e.target.closest('.trip-toggle'); if (b) { e.preventDefault(); toggleTrip(b.dataset.id); toast(trip.has(b.dataset.id) ? `${byId[b.dataset.id].name} ${T('staat in je reis')}` : `${byId[b.dataset.id].name} ${T('uit je reis gehaald')}`); } });
   let tt; function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2200); }
 
   /* ---------- hulpjes ---------- */
   const R = 6371, rad = d => d * Math.PI / 180;
   function km(a, b) { const dl = rad(b.lat - a.lat), dn = rad(b.lon - a.lon), x = Math.sin(dl / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
-  const fmtKm = d => d < 1 ? Math.round(d * 1000 / 50) * 50 + ' m' : d < 10 ? d.toFixed(1).replace('.', ',') + ' km' : Math.round(d).toLocaleString('nl-NL') + ' km';
+  const fmtKm = d => d < 1 ? Math.round(d * 1000 / 50) * 50 + ' m' : d < 10 ? (EN ? d.toFixed(1) : d.toFixed(1).replace('.', ',')) + ' km' : Math.round(d).toLocaleString(EN ? 'en-GB' : 'nl-NL') + ' km';
   function routeOrder(list) {
     if (list.length < 3) return list.slice();
     const rest = list.slice().sort((a, b) => a.year - b.year), out = [rest.shift()];
@@ -44,10 +44,10 @@
   }
   function pinIcon(p, on) { return L.divIcon({ className: '', html: `<div class="pp-pin${on ? ' on' : ''}" style="background-image:url(${cover(p)})"></div>`, iconSize: [44, 44], iconAnchor: [22, 55], popupAnchor: [0, -52] }); }
   function popHtml(p) {
-    return `<div class="pop"><img src="${cover(p)}" alt=""><div><span class="k">${esc(p.city)} · ${p.year}</span><h3>${esc(p.name)}</h3><p>${esc(p.artist)}, <i>${esc(p.album)}</i></p><a class="more" href="#/plek/${p.id}">Lees het verhaal →</a></div></div>`;
+    return `<div class="pop"><img src="${cover(p)}" alt=""><div><span class="k">${esc(p.city)} · ${p.year}</span><h3>${esc(p.name)}</h3><p>${esc(p.artist)}, <i>${esc(p.album)}</i></p><a class="more" href="#/plek/${p.id}">${T('Lees het verhaal →')}</a></div></div>`;
   }
   const card = p => `<article class="card">
-      <a class="sl" href="#/plek/${p.id}" aria-label="${esc(p.name)}, ${esc(p.city)}"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="Hoes van ${esc(p.album)}" loading="lazy"><span class="yr">${p.year}</span></a>
+      <a class="sl" href="#/plek/${p.id}" aria-label="${esc(p.name)}, ${esc(p.city)}"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}" loading="lazy"><span class="yr">${p.year}</span></a>
       <h3><a href="#/plek/${p.id}">${esc(p.name)}</a></h3>
       <p class="meta">${esc(p.city)}, ${esc(p.country)}</p>
       <p class="art">${esc(p.artist)} · <i>${esc(p.album)}</i></p>
@@ -60,11 +60,11 @@
     main.innerHTML = `
     <section class="hero"><div class="wrap">
       <div>
-        <span class="kicker"><span class="dot"></span>${P.length} plekken · ${Math.min(...yrs)} tot ${Math.max(...yrs)}</span>
-        <h1>Waar de muziek werd <em>gemaakt</em></h1>
-        <p class="lead">Een zebrapad in Londen, een studio in Memphis, een besneeuwde straat in New York. Ontdek de plekken achter beroemde platen, lees wat daar gebeurde en zet je eigen reis langs de plekken in elkaar.</p>
-        <div class="actions"><button class="btn btn-red" type="button" data-play="all"><span class="ico-play" aria-hidden="true"></span>Speel de hele reis</button><a class="btn btn-ghost" href="#kaart">Naar de kaart</a></div>
-        <div class="facts"><div><b>${P.length}</b>plekken</div><div><b>${cities.size}</b>steden</div><div><b>${countries.size}</b>landen</div><div><b>${Math.max(...yrs) - Math.min(...yrs)}</b>jaar muziek</div></div>
+        <span class="kicker"><span class="dot"></span>${P.length} ${T('plekken')} · ${Math.min(...yrs)} ${T('tot')} ${Math.max(...yrs)}</span>
+        <h1>${T('Waar de muziek werd <em>gemaakt</em>')}</h1>
+        <p class="lead">${T('Een zebrapad in Londen, een studio in Memphis, een besneeuwde straat in New York. Ontdek de plekken achter beroemde platen, lees wat daar gebeurde en zet je eigen reis langs de plekken in elkaar.')}</p>
+        <div class="actions"><button class="btn btn-red" type="button" data-play="all"><span class="ico-play" aria-hidden="true"></span>${T('Speel de hele reis')}</button><a class="btn btn-ghost" href="#kaart">${T('Naar de kaart')}</a></div>
+        <div class="facts"><div><b>${P.length}</b>${T('plekken')}</div><div><b>${cities.size}</b>${T('steden')}</div><div><b>${countries.size}</b>${T('landen')}</div><div><b>${Math.max(...yrs) - Math.min(...yrs)}</b>${T('jaar muziek')}</div></div>
       </div>
       <figure class="stack" id="stack">
         <div class="photo duotone"><img id="stPhoto" src="${photo(f0)}" alt=""></div>
@@ -73,14 +73,14 @@
       </figure>
     </div></section>
     <section class="mapsec" id="kaart"><div class="wrap">
-      <div class="sec-head"><div><span class="kicker">De kaart</span><h2>Zoom in tot op de stoep</h2></div>
-        <div class="chips" role="group" aria-label="Filter op tijd"><button class="chip" type="button" data-dec="" aria-pressed="true">Alles</button>${DEC.map(d => `<button class="chip" type="button" data-dec="${d[1]}" aria-pressed="false">${d[1].replace('00s', '2000+').replace(/^(\d)0s$/, "jaren '$10")}</button>`).join('')}</div></div>
-      <div class="map" id="bigmap" aria-label="Kaart met alle plekken"></div>
+      <div class="sec-head"><div><span class="kicker">${T('De kaart')}</span><h2>${T('Zoom in tot op de stoep')}</h2></div>
+        <div class="chips" role="group" aria-label="${T('Filter op tijd')}"><button class="chip" type="button" data-dec="" aria-pressed="true">${T('Alles')}</button>${DEC.map(d => `<button class="chip" type="button" data-dec="${d[1]}" aria-pressed="false">${d[1].replace('00s', '2000+').replace(/^(\d)0s$/, EN ? "the '$10s" : "jaren '$10")}</button>`).join('')}</div></div>
+      <div class="map" id="bigmap" aria-label="${T('Kaart met alle plekken')}"></div>
     </div></section>
     <section class="page" style="padding-top:40px"><div class="wrap">
-      <div class="sec-head"><div><span class="kicker">Op volgorde van jaar</span><h2>Alle plekken</h2></div><p>Kies wat je wilt zien en zet het in je reis. Die kun je afspelen en als video opslaan.</p></div>
+      <div class="sec-head"><div><span class="kicker">${T('Op volgorde van jaar')}</span><h2>${T('Alle plekken')}</h2></div><p>${T('Kies wat je wilt zien en zet het in je reis. Die kun je afspelen en als video opslaan.')}</p></div>
       <div class="grid">${P.slice(0, 8).map(card).join('')}</div>
-      <p style="margin-top:28px"><a class="btn btn-paper" href="#/plekken">Bekijk alle ${P.length} plekken →</a></p>
+      <p style="margin-top:28px"><a class="btn btn-paper" href="#/plekken">${T('Bekijk alle')} ${P.length} ${T('plekken')} →</a></p>
     </div></section>`;
     // wisselende uitgelichte plek
     let fi = feat.indexOf(f0);
@@ -105,17 +105,17 @@
 
   /* ---------- alle plekken ---------- */
   function viewList() {
-    const regions = [...new Set(P.map(p => p.country))].sort((a, b) => a.localeCompare(b, 'nl'));
+    const regions = [...new Set(P.map(p => p.country))].sort((a, b) => a.localeCompare(b, window.LANG));
     main.innerHTML = `<section class="page"><div class="wrap">
-      <span class="kicker">${P.length} plekken</span><h1>Alle plekken</h1>
-      <div class="toolbar"><input type="search" id="q" placeholder="Zoek op artiest, plaat of stad" aria-label="Zoeken">
-        <select id="land" class="chip" aria-label="Land"><option value="">Alle landen</option>${regions.map(r => `<option>${esc(r)}</option>`).join('')}</select>
-        <select id="sort" class="chip" aria-label="Sorteren"><option value="jaar">Op jaartal</option><option value="naam">Op naam</option><option value="stad">Op stad</option></select></div>
-      <div class="grid" id="grid"></div><p id="none" hidden>Niets gevonden. Probeer een andere zoekterm.</p></div></section>`;
+      <span class="kicker">${P.length} ${T('plekken')}</span><h1>${T('Alle plekken')}</h1>
+      <div class="toolbar"><input type="search" id="q" placeholder="${T('Zoek op artiest, plaat of stad')}" aria-label="${T('Zoeken')}">
+        <select id="land" class="chip" aria-label="${T('Land')}"><option value="">${T('Alle landen')}</option>${regions.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+        <select id="sort" class="chip" aria-label="${T('Sorteren')}"><option value="jaar">${T('Op jaartal')}</option><option value="naam">${T('Op naam')}</option><option value="stad">${T('Op stad')}</option></select></div>
+      <div class="grid" id="grid"></div><p id="none" hidden>${T('Niets gevonden. Probeer een andere zoekterm.')}</p></div></section>`;
     const draw = () => {
       const q = $('#q').value.trim().toLowerCase(), land = $('#land').value, s = $('#sort').value;
       let l = P.filter(p => (!land || p.country === land) && (!q || [p.name, p.city, p.country, p.artist, p.album].join(' ').toLowerCase().includes(q)));
-      if (s === 'naam') l.sort((a, b) => a.name.localeCompare(b.name, 'nl')); if (s === 'stad') l.sort((a, b) => a.city.localeCompare(b.city, 'nl') || a.year - b.year);
+      if (s === 'naam') l.sort((a, b) => a.name.localeCompare(b.name, window.LANG)); if (s === 'stad') l.sort((a, b) => a.city.localeCompare(b.city, window.LANG) || a.year - b.year);
       $('#grid').innerHTML = l.map(card).join(''); $('#none').hidden = l.length > 0; $$('.trip-toggle').forEach(syncToggle);
     };
     ['q', 'land', 'sort'].forEach(id => $('#' + id).addEventListener('input', draw)); draw();
@@ -123,8 +123,9 @@
 
   /* ---------- plekpagina ---------- */
   const audio = new Audio(); audio.preload = 'none'; let audioId = null;
-  audio.addEventListener('ended', () => setPlaying(false));
-  function setPlaying(on) { const b = $('#prev'); if (b) { b.innerHTML = on ? '<span aria-hidden="true">❚❚</span> Pauze' : '<span class="ico-play" aria-hidden="true"></span> Luister naar een stukje'; } $$('.duo,.cmp-wrap').forEach(e => e.classList.toggle('playing', on)); }
+  audio.addEventListener('ended', () => setPlaying(false)); audio.addEventListener('playing', () => setPlaying(true)); audio.addEventListener('pause', () => setPlaying(false));
+  audio.addEventListener('error', () => { if (audio.src) { setPlaying(false); toast(T('Dit fragment kan niet worden afgespeeld')); } });
+  function setPlaying(on) { const b = $('#prev'); if (b) { b.innerHTML = on ? '<span aria-hidden="true">❚❚</span> ' + T('Pauze') : '<span class="ico-play" aria-hidden="true"></span> ' + T('Luister naar een stukje'); } $$('.duo,.cmp-wrap').forEach(e => e.classList.toggle('playing', on)); }
   function viewPlace(id) {
     const p = byId[id]; if (!p) return viewMissing();
     const i = P.indexOf(p), prev = P[i - 1], next = P[i + 1], v = p.visit || {};
@@ -132,68 +133,69 @@
     const paras = t => (t || '').split(/\n\n+/).map(x => `<p>${esc(x)}</p>`).join('');
     const story = p.sections && p.sections.length ? p.sections.map((s, k) => `<section class="sect"><h2><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.kop)}</h2>${paras(s.tekst)}</section>`).join('') : paras(p.story);
     const looks = (p.look || []).filter(l => l && l.tekst);
-    const lookHtml = looks.length ? `<section class="looks"><div class="sec-head"><div><span class="kicker"><span class="dot"></span>Ontdek de plek</span><h2>Kijk goed</h2></div><p>Wat je op de foto van nu nog terugziet van het verhaal.</p></div>
-      <div class="look-grid"><figure class="look-photo"><img src="${photo(p)}" alt="${esc(p.name)} nu">${looks.map((l, k) => `<button type="button" class="hot" style="left:${l.x * 100}%;top:${l.y * 100}%" data-k="${k}" aria-label="Kijkpunt ${k + 1}">${k + 1}</button>`).join('')}</figure>
-      <ol class="look-list">${looks.map((l, k) => `<li data-k="${k}"><b>${k + 1}</b><span>${esc(l.tekst.replace(/^Kijk:\s*/i, '').replace(/^./, c => c.toUpperCase()))}</span></li>`).join('')}</ol></div></section>` : '';
+    const lookHtml = looks.length ? `<section class="looks"><div class="sec-head"><div><span class="kicker"><span class="dot"></span>${T('Ontdek de plek')}</span><h2>${T('Kijk goed')}</h2></div><p>${T('Wat je op de foto van nu nog terugziet van het verhaal.')}</p></div>
+      <div class="look-grid"><figure class="look-photo"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}">${looks.map((l, k) => `<button type="button" class="hot" style="left:${l.x * 100}%;top:${l.y * 100}%" data-k="${k}" aria-label="${T('Kijkpunt')} ${k + 1}">${k + 1}</button>`).join('')}</figure>
+      <ol class="look-list">${looks.map((l, k) => `<li data-k="${k}"><b>${k + 1}</b><span>${esc(l.tekst.replace(/^(Kijk|Look):\s*/i, '').replace(/^./, c => c.toUpperCase()))}</span></li>`).join('')}</ol></div></section>` : '';
     const sb = p.silBox || p.sil;
-    const silHtml = p.sil ? `<section class="onsleeve"><div class="sec-head"><div><span class="kicker"><span class="dot"></span>Op de hoes</span><h2>${esc(p.sil.label || 'Op de hoes')}</h2></div></div>
-      <div class="sleeve-pair"><figure class="sp-cover"><img src="${cover(p)}" alt="Hoes van ${esc(p.album)}"><span class="sp-box" style="left:${sb.x * 100}%;top:${sb.y * 100}%;width:${sb.w * 100}%;height:${sb.h * 100}%"></span></figure>
-      <figure class="sp-sil"><canvas id="silcv" aria-label="Silhouet: ${esc(p.sil.label || '')}"></canvas></figure></div></section>` : '';
-    const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} nu"><img class="then" src="${cover(p)}" alt="Hoes van ${esc(p.album)}"><span class="lab l">TOEN</span><span class="lab r">NU</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="Schuif tussen de hoes van toen en de plek nu"></div></div>`
-      : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} nu"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="Hoes van ${esc(p.album)}"></div></div>`;
+    const silHtml = p.sil ? `<section class="onsleeve"><div class="sec-head"><div><span class="kicker"><span class="dot"></span>${T('Op de hoes')}</span><h2>${esc(p.sil.label || T('Op de hoes'))}</h2></div></div>
+      <div class="sleeve-pair"><figure class="sp-cover"><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="sp-box" style="left:${sb.x * 100}%;top:${sb.y * 100}%;width:${sb.w * 100}%;height:${sb.h * 100}%"></span></figure>
+      <figure class="sp-sil"><canvas id="silcv" aria-label="${T('Silhouet')}: ${esc(p.sil.label || '')}"></canvas></figure></div></section>` : '';
+    const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div></div>`
+      : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div></div>`;
     main.innerHTML = `<section class="page"><div class="wrap">
-      <a class="crumb" href="#/plekken">← Alle plekken</a>
+      <a class="crumb" href="#/plekken">${T('← Alle plekken')}</a>
       <div class="place-hero">
         ${visual}
         <div>
           <span class="kicker"><span class="dot"></span>${esc(p.city)}, ${esc(p.country)} · ${p.year}</span>
           <h1>${esc(p.name)}</h1>
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
-          <div class="row"><button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> Luister naar een stukje</button>${tripBtn(p.id)}</div>
+          <div class="row"><button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>${tripBtn(p.id)}</div>
           ${v.status ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
         </div>
       </div>
+      ${silHtml}
       <div class="place-body">
         <div class="story">${story}</div>
-        <aside class="visit" aria-label="Bezoeken">
-          <h2>Erheen</h2>
-          <dl>${v.address ? `<div><dt>Adres</dt><dd>${esc(v.address)}</dd></div>` : ''}${v.access ? `<div><dt>Wat kun je zien</dt><dd>${esc(v.access)}</dd></div>` : ''}${v.tip ? `<div><dt>Tip</dt><dd>${esc(v.tip)}</dd></div>` : ''}</dl>
-          <a class="btn btn-paper btn-sm" href="${gmaps([p])}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
-          <div class="minimap" id="mini" aria-label="Kaart van ${esc(p.name)}"></div>
+        <aside class="visit" aria-label="${T('Bezoeken')}">
+          <h2>${T('Erheen')}</h2>
+          <dl>${v.address ? `<div><dt>${T('Adres')}</dt><dd>${esc(v.address)}</dd></div>` : ''}${v.access ? `<div><dt>${T('Wat kun je zien')}</dt><dd>${esc(v.access)}</dd></div>` : ''}${v.tip ? `<div><dt>Tip</dt><dd>${esc(v.tip)}</dd></div>` : ''}</dl>
+          <a class="btn btn-paper btn-sm" href="${gmaps([p])}" target="_blank" rel="noopener">${T('Open in Google Maps ↗')}</a>
+          <div class="minimap" id="mini" aria-label="${T('Kaart van')} ${esc(p.name)}"></div>
         </aside>
       </div>
-      ${lookHtml}${silHtml}
-      <section class="near"><h2>In de buurt</h2><div class="grid">${near.map(({ q, d }) => card(q).replace('<p class="meta">', `<p class="meta">${fmtKm(d)} · `)).join('')}</div></section>
-      <nav class="pn" aria-label="Vorige en volgende plek">${prev ? `<a href="#/plek/${prev.id}"><small>← ${prev.year}</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a href="#/plek/${next.id}"><small>${next.year} →</small><b>${esc(next.name)}</b></a>` : ''}</nav>
+      ${lookHtml}
+      <section class="near"><h2>${T('In de buurt')}</h2><div class="grid">${near.map(({ q, d }) => card(q).replace('<p class="meta">', `<p class="meta">${fmtKm(d)} · `)).join('')}</div></section>
+      <nav class="pn" aria-label="${T('Vorige en volgende plek')}">${prev ? `<a href="#/plek/${prev.id}"><small>← ${prev.year}</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a href="#/plek/${next.id}"><small>${next.year} →</small><b>${esc(next.name)}</b></a>` : ''}</nav>
     </div></section>`;
     document.title = `${p.name}, ${p.city} · Plaatplekken`; if (p.color) document.documentElement.style.setProperty('--acc', p.color);
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
     if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png`; }
-    $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); setPlaying(false); return; } if (audioId !== p.id) { audio.src = `audio/${p.id}.mp3`; audioId = p.id; } audio.play().then(() => setPlaying(true)).catch(() => toast('Dit fragment kan niet worden afgespeeld')); };
+    $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); return; } if (audioId !== p.id) { audio.src = `audio/${p.id}.mp3`; audioId = p.id; } setPlaying(true); audio.play().catch(e => { if (e.name !== 'AbortError') { setPlaying(false); if (e.name === 'NotAllowedError') toast(T('Klik nog een keer om te luisteren')); } }); };
     const m = baseMap('mini', { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, attributionControl: true }).setView([p.lat, p.lon], 16);
     L.marker([p.lat, p.lon], { icon: pinIcon(p, true), alt: p.name }).addTo(m);
   }
-  function viewMissing() { main.innerHTML = `<section class="page"><div class="wrap"><h1>Deze plek bestaat niet</h1><p><a href="#/plekken">Bekijk alle plekken</a></p></div></section>`; }
+  function viewMissing() { main.innerHTML = `<section class="page"><div class="wrap"><h1>${T('Deze plek bestaat niet')}</h1><p><a href="#/plekken">${T('Bekijk alle plekken')}</a></p></div></section>`; }
 
   /* ---------- mijn reis ---------- */
   function viewTrip() {
     const list = P.filter(p => trip.has(p.id));
     if (!list.length) {
       const cities = Object.entries(P.reduce((a, p) => (a[p.city] = (a[p.city] || 0) + 1, a), {})).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
-      main.innerHTML = `<section class="page"><div class="wrap"><span class="kicker">Mijn reis</span><h1>Stel je reis samen</h1>
-        <div class="trip-empty"><h2>Je reis is nog leeg</h2><p>Klik bij een plek op <b>Mee op reis</b>. Hier zie je daarna alles per land en stad, met een wandelroute in Google Maps. Je kunt je reis ook afspelen en als video opslaan.</p>
-        <p>Of begin met een stad:</p><div class="quick">${cities.map(([c, n]) => `<button class="chip" type="button" data-city="${esc(c)}">${esc(c)} (${n})</button>`).join('')}<button class="chip" type="button" data-city="*">Alle ${P.length} plekken</button></div></div></div></section>`;
+      main.innerHTML = `<section class="page"><div class="wrap"><span class="kicker">${T('Mijn reis')}</span><h1>${T('Stel je reis samen')}</h1>
+        <div class="trip-empty"><h2>${T('Je reis is nog leeg')}</h2><p>${T('Klik bij een plek op <b>Mee op reis</b>. Hier zie je daarna alles per land en stad, met een wandelroute in Google Maps. Je kunt je reis ook afspelen en als video opslaan.')}</p>
+        <p>${T('Of begin met een stad:')}</p><div class="quick">${cities.map(([c, n]) => `<button class="chip" type="button" data-city="${esc(c)}">${esc(c)} (${n})</button>`).join('')}<button class="chip" type="button" data-city="*">${T('Bekijk alle')} ${P.length} ${T('plekken')}</button></div></div></div></section>`;
       $$('[data-city]').forEach(b => b.onclick = () => { P.filter(p => b.dataset.city === '*' || p.city === b.dataset.city).forEach(p => trip.add(p.id)); saveTrip(); viewTrip(); });
       return;
     }
     const byC = {}; list.forEach(p => ((byC[p.country] ||= {})[p.city] ||= []).push(p));
-    const countries = Object.keys(byC).sort((a, b) => a.localeCompare(b, 'nl'));
-    main.innerHTML = `<section class="page"><div class="wrap"><span class="kicker">Mijn reis</span><h1>${list.length} ${list.length === 1 ? 'plek' : 'plekken'} in ${countries.length} ${countries.length === 1 ? 'land' : 'landen'}</h1>
-      <div class="trip-actions"><button class="btn btn-red" type="button" data-play="trip"><span class="ico-play" aria-hidden="true"></span>Speel mijn reis</button><button class="btn btn-ghost" type="button" id="clear">Reis leegmaken</button></div>
-      <div class="trip"><div>${countries.map(c => `<section class="country"><h2>${esc(c)}</h2>${Object.keys(byC[c]).sort().map(city => { const l = routeOrder(byC[c][city]); return `<div class="city"><div class="city-head"><h3>${esc(city)}</h3>${l.length > 1 ? `<a href="${gmaps(l)}" target="_blank" rel="noopener">Wandelroute in Google Maps ↗</a>` : `<a href="${gmaps(l)}" target="_blank" rel="noopener">Op de kaart ↗</a>`}</div>${l.map(p => `<div class="titem"><img src="${cover(p)}" alt=""><a href="#/plek/${p.id}"><b>${esc(p.name)}</b><span>${esc(p.artist)} · ${p.year}${p.visit && p.visit.status ? ' · ' + STATUS[p.visit.status].toLowerCase() : ''}</span></a><button type="button" data-del="${p.id}" aria-label="${esc(p.name)} uit je reis halen">✕</button></div>`).join('')}</div>`; }).join('')}</section>`).join('')}</div>
+    const countries = Object.keys(byC).sort((a, b) => a.localeCompare(b, window.LANG));
+    main.innerHTML = `<section class="page"><div class="wrap"><span class="kicker">${T('Mijn reis')}</span><h1>${list.length} ${T(list.length === 1 ? 'plek' : 'plekken')} ${T('in')} ${countries.length} ${T(countries.length === 1 ? 'land' : 'landen')}</h1>
+      <div class="trip-actions"><button class="btn btn-red" type="button" data-play="trip"><span class="ico-play" aria-hidden="true"></span>${T('Speel mijn reis')}</button><button class="btn btn-ghost" type="button" id="clear">${T('Reis leegmaken')}</button></div>
+      <div class="trip"><div>${countries.map(c => `<section class="country"><h2>${esc(c)}</h2>${Object.keys(byC[c]).sort().map(city => { const l = routeOrder(byC[c][city]); return `<div class="city"><div class="city-head"><h3>${esc(city)}</h3>${l.length > 1 ? `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Wandelroute in Google Maps ↗')}</a>` : `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Op de kaart ↗')}</a>`}</div>${l.map(p => `<div class="titem"><img src="${cover(p)}" alt=""><a href="#/plek/${p.id}"><b>${esc(p.name)}</b><span>${esc(p.artist)} · ${p.year}${p.visit && p.visit.status ? ' · ' + STATUS[p.visit.status].toLowerCase() : ''}</span></a><button type="button" data-del="${p.id}" aria-label="${esc(p.name)}: ${T('uit je reis halen')}">✕</button></div>`).join('')}</div>`; }).join('')}</section>`).join('')}</div>
       <div class="trip-map"><div class="map" id="tripmap"></div></div></div></div></section>`;
-    $('#clear').onclick = () => { if (confirm('Wil je alle plekken uit je reis halen?')) { trip.clear(); saveTrip(); viewTrip(); } };
+    $('#clear').onclick = () => { if (confirm(T('Wil je alle plekken uit je reis halen?'))) { trip.clear(); saveTrip(); viewTrip(); } };
     $$('[data-del]').forEach(b => b.onclick = () => { trip.delete(b.dataset.del); saveTrip(); viewTrip(); });
     const m = baseMap('tripmap'), order = routeOrder(list);
     order.forEach(p => L.marker([p.lat, p.lon], { icon: pinIcon(p), alt: p.name }).bindPopup(popHtml(p)).addTo(m));
@@ -203,7 +205,7 @@
 
   /* ---------- router ---------- */
   function route() {
-    clearMaps(); audio.pause(); setPlaying(false); document.documentElement.style.removeProperty('--acc'); document.title = 'Plaatplekken – waar de muziek werd gemaakt';
+    clearMaps(); audio.pause(); setPlaying(false); document.documentElement.style.removeProperty('--acc'); document.title = T('Plaatplekken – waar de muziek werd gemaakt');
     const h = location.hash.replace(/^#\/?/, ''); const [a, b] = h.split('/');
     if (h && !h.includes('/') && document.getElementById(h)) return; // ankers op de pagina
     let nav = 'home';
@@ -226,14 +228,14 @@
       player.onstate = syncPl; window.ppPlayer = player;
     } else { player.pause(); player.setPlaces(ordered()); player.seek(0); }
     syncPl(); $('#plPlay').focus();
-    busy(true, 'De reis wordt klaargezet…', 0);
-    player.prepare(f => busy(true, 'De reis wordt klaargezet…', f)).then(() => { busy(false); player.play(); });
+    busy(true, T('De reis wordt klaargezet…'), 0);
+    player.prepare(f => busy(true, T('De reis wordt klaargezet…'), f)).then(() => { busy(false); player.play(); });
   }
   function closePlayer() { if (recBusy) return; player && player.pause(); pl.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); }
   function busy(on, text, f) { $('#plBusy').hidden = !on; if (text) $('#plBusyText').textContent = text; if (f != null) $('#plBusyBar').style.width = Math.round(f * 100) + '%'; }
-  function syncPl() { if (!player) return; $('#plPlay').textContent = player.playing ? '❚❚' : '▶'; $('#plPlay').setAttribute('aria-label', player.playing ? 'Pauze' : 'Afspelen'); }
+  function syncPl() { if (!player) return; $('#plPlay').textContent = player.playing ? '❚❚' : '▶'; $('#plPlay').setAttribute('aria-label', player.playing ? T('Pauze') : T('Afspelen')); }
   (function tick() { requestAnimationFrame(tick); if (!player || pl.hidden) return; if (document.activeElement !== $('#plSeek')) $('#plSeek').value = Math.round(player.T / player.total * 1000); $('#plTime').textContent = fmtT(player.T) + ' / ' + fmtT(player.total); })();
-  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const which = b.dataset.play; if (which === 'trip') { const l = P.filter(p => trip.has(p.id)); if (l.length) openPlayer(l, 'Mijn reis'); } else openPlayer(P, 'De hele reis'); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const which = b.dataset.play; if (which === 'trip') { const l = P.filter(p => trip.has(p.id)); if (l.length) openPlayer(l, T('Mijn reis')); } else openPlayer(P, T('De hele reis')); });
   $('#plClose').onclick = closePlayer;
   $('#plPlay').onclick = () => player.playing ? player.pause() : player.play();
   $('#plPrev').onclick = () => player.jump(-1); $('#plNext').onclick = () => player.jump(1);
@@ -247,24 +249,24 @@
   };
   $('#plOwn').onchange = async e => {
     const f = e.target.files[0]; if (!f) { $('#plMusic').value = player.opts.music ? 'on' : 'off'; return; }
-    try { const ac = player.ensureAudio(); const buf = await ac.decodeAudioData(await f.arrayBuffer()); player.setOption('ownMusic', buf); $('#plMusic').querySelector('[value=own]').textContent = 'Eigen: ' + f.name.slice(0, 24); toast('Je eigen muziek klinkt onder de hele reis'); }
-    catch (err) { toast('Dit geluidsbestand kan niet worden gelezen'); $('#plMusic').value = 'on'; }
+    try { const ac = player.ensureAudio(); const buf = await ac.decodeAudioData(await f.arrayBuffer()); player.setOption('ownMusic', buf); $('#plMusic').querySelector('[value=own]').textContent = T('Eigen: ') + f.name.slice(0, 24); toast(T('Je eigen muziek klinkt onder de hele reis')); }
+    catch (err) { toast(T('Dit geluidsbestand kan niet worden gelezen')); $('#plMusic').value = 'on'; }
   };
   $('#plFull').onclick = () => { const st = $('.pl-stage'); document.fullscreenElement ? document.exitFullscreen() : st.requestFullscreen && st.requestFullscreen(); };
   $('#plRec').onclick = async () => {
     if (recBusy) { player.cancelRecord(); return; }
-    if (!PlaatTour.Player.recFormat()) { alert('Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.'); return; }
+    if (!PlaatTour.Player.recFormat()) { alert(T('Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.')); return; }
     const mins = Math.ceil(player.total / 60);
-    if (!confirm(`De opname duurt net zo lang als de reis: ongeveer ${mins} ${mins === 1 ? 'minuut' : 'minuten'}. Laat dit tabblad open en zichtbaar tot de opname klaar is. Beginnen?`)) return;
-    recBusy = true; const btn = $('#plRec'); btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>Stop opname';
+    if (!confirm(`${T('De opname duurt net zo lang als de reis: ongeveer')} ${mins} ${T(mins === 1 ? 'minuut' : 'minuten')}. ${T('Laat dit tabblad open en zichtbaar tot de opname klaar is. Beginnen?')}`)) return;
+    recBusy = true; const btn = $('#plRec'); btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Stop opname');
     $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = true);
     try {
-      const res = await player.record(s => { if (s.phase === 'laden') busy(true, 'Kaart en beelden laden…', s.p); else { busy(false); btn.innerHTML = `<span class="rec-dot" aria-hidden="true"></span>Stop opname · ${Math.round(s.p * 100)}%`; } });
+      const res = await player.record(s => { if (s.phase === 'laden') busy(true, T('Kaart en beelden laden…'), s.p); else { busy(false); btn.innerHTML = `<span class="rec-dot" aria-hidden="true"></span>${T('Stop opname')} · ${Math.round(s.p * 100)}%`; } });
       busy(false); const a = document.createElement('a'); a.href = URL.createObjectURL(res.blob);
       a.download = `plaatplekken-${plTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${res.ext}`; document.body.appendChild(a); a.click(); a.remove();
-      toast(`Video opgeslagen als .${res.ext}`);
+      toast(`${T('Video opgeslagen als')} .${res.ext}`);
     } catch (err) { busy(false); alert(err.message); }
-    recBusy = false; btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>Opnemen als video';
+    recBusy = false; btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Opnemen als video');
     $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = false); player.pause();
   };
   document.addEventListener('keydown', e => {
