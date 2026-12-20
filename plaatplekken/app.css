@@ -261,7 +261,7 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 @media (max-width:900px){
   .top{gap:12px;padding:10px 16px 0;height:auto;flex-wrap:wrap}
   .top .btn{margin-left:auto}
-  .nav{order:3;flex-basis:100%;overflow-x:auto;height:44px}
+  .nav{order:3;flex-basis:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:44px}
   .nav a{padding:0 12px 0 0;margin-right:12px}
   .hero .wrap,.place-hero,.place-body,.trip{grid-template-columns:1fr;gap:32px}
   .hero{padding-top:28px}
