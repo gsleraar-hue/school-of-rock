@@ -137,16 +137,16 @@
       <div class="look-grid"><figure class="look-photo"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}">${looks.map((l, k) => `<button type="button" class="hot" style="left:${l.x * 100}%;top:${l.y * 100}%" data-k="${k}" aria-label="${T('Kijkpunt')} ${k + 1}">${k + 1}</button>`).join('')}</figure>
       <ol class="look-list">${looks.map((l, k) => `<li data-k="${k}"><b>${k + 1}</b><span>${esc(l.tekst.replace(/^(Kijk|Look):\s*/i, '').replace(/^./, c => c.toUpperCase()))}</span></li>`).join('')}</ol></div></section>` : '';
     const sb = p.silBox || p.sil;
-    const silHtml = p.sil ? `<figure class="hsil"><figcaption class="kicker"><span class="dot"></span>${T('Op de hoes')}: ${esc(p.sil.label || '')}</figcaption>
-          <div class="hsil-row"><span class="hsil-cover"><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="sp-box" style="left:${sb.x * 100}%;top:${sb.y * 100}%;width:${sb.w * 100}%;height:${sb.h * 100}%"></span></span>
-          <span class="hsil-shape"><canvas id="silcv" aria-label="${T('Silhouet')}: ${esc(p.sil.label || '')}"></canvas></span></div></figure>` : '';
+    const silBg = p.sil ? `<canvas id="silcv" class="hsil-bg" aria-hidden="true"></canvas>` : '';
+    const silHtml = p.sil ? `<p class="hsil-cap kicker"><span class="dot"></span>${T('Op de hoes')}: ${esc(p.sil.label || '')}</p>` : '';
     const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div></div>`
       : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div></div>`;
     main.innerHTML = `<section class="page"><div class="wrap">
       <a class="crumb" href="#/plekken">${T('← Alle plekken')}</a>
       <div class="place-hero">
         ${visual}
-        <div>
+        <div class="ph-text">
+          ${silBg}
           <span class="kicker"><span class="dot"></span>${esc(p.city)}, ${esc(p.country)} · ${p.year}</span>
           <h1>${esc(p.name)}</h1>
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
