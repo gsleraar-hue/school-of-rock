@@ -82,13 +82,8 @@
       <div class="grid">${P.slice(0, 8).map(card).join('')}</div>
       <p style="margin-top:28px"><a class="btn btn-paper" href="#/plekken">${T('Bekijk alle')} ${P.length} ${T('plekken')} →</a></p>
     </div></section>`;
-    // wisselende uitgelichte plek
-    let fi = feat.indexOf(f0);
-    const rot = setInterval(() => {
-      if (!$('#stack') || document.hidden) { if (!$('#stack')) clearInterval(rot); return; }
-      fi = (fi + 1) % feat.length; const p = feat[fi]; const ph = $('#stPhoto'), cv = $('#stCover');
-      const im = new Image(); im.onload = () => { ph.style.opacity = 0; cv.style.opacity = 0; setTimeout(() => { ph.src = photo(p); cv.src = cover(p); $('#stLink').href = '#/plek/' + p.id; $('#stCap').innerHTML = `<b>${esc(p.name)}</b>${esc(p.artist)}, ${esc(p.album)} (${p.year})`; ph.style.opacity = 1; cv.style.opacity = 1; }, 600); }; im.src = photo(p);
-    }, 7000);
+    // uitgelichte plek blijft staan (wisselen was onrustig)
+    setTimeout(() => $('#stack') && $('#stack').classList.add('out'), 500);   // plaat schuift één keer uit de hoes
     // kaart
     const m = baseMap('bigmap', { scrollWheelZoom: false });
     m.on('focus click', () => m.scrollWheelZoom.enable());
