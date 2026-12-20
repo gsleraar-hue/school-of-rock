@@ -176,7 +176,7 @@
       const p = this.places[i]; if (!p) return null;
       let a = this.assets[p.id]; if (a) return a;
       a = this.assets[p.id] = { ready: false };
-      a.p = Promise.all([loadImg('photos/' + p.id + '.jpg'), loadImg('covers/' + p.id + '.jpg'), p.sil ? loadImg('sil/' + p.id + '.png') : null]).then(([ph, cv, sm]) => { a.photo = ph; a.cover = cv; a.label = cv ? avgColor(cv) : RED; if (sm) { a.sil = Object.assign({}, p.sil, p.silBox || {}); a.silCanvas = tint(sm, p.color || BLUE); } a.ready = true; });
+      a.p = Promise.all([loadImg('photos/' + p.id + '.jpg'), loadImg('covers/' + p.id + '.jpg'), p.sil ? loadImg('sil/' + p.id + '.png?v=2') : null]).then(([ph, cv, sm]) => { a.photo = ph; a.cover = cv; a.label = cv ? avgColor(cv) : RED; if (sm) { a.sil = Object.assign({}, p.sil, p.silBox || {}); a.silCanvas = tint(sm, p.color || BLUE); } a.ready = true; });
       return a;
     }
     audioBuf(i) {
