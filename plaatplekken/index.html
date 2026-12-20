@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaatplekken – waar de muziek werd gemaakt</title>
+<meta name="description" content="Een reis langs de plekken waar beroemde platen werden opgenomen, gefotografeerd en gespeeld. Met kaart, verhalen, bezoektips en een afspeelbare reis.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b0b0b'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%230a47ff'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="type/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<header class="top">
+  <a class="logo" href="#/" aria-label="Plaatplekken, naar de voorpagina"><span class="disc" aria-hidden="true"></span>Plaatplekken</a>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a href="#/" data-nav="home">Kaart</a>
+    <a href="#/plekken" data-nav="plekken">Alle plekken</a>
+    <a href="#/reis" data-nav="reis">Mijn reis <span class="badge" id="tripCount" hidden>0</span></a>
+  </nav>
+  <button class="btn btn-ink btn-sm" type="button" data-play="all"><span class="ico-play" aria-hidden="true"></span>Speel de reis</button>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot">
+  <p><strong>Plaatplekken</strong> is een reis langs plekken waar muziekgeschiedenis werd geschreven. Kaart © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bijdragers.</p>
+</footer>
+
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="De reis afspelen">
+  <div class="pl-top">
+    <div class="pl-title"><span class="disc" aria-hidden="true"></span><span id="plTitle">De reis</span></div>
+    <button class="icon-btn" type="button" id="plClose" aria-label="Sluiten">✕</button>
+  </div>
+  <div class="pl-stage"><canvas id="tour" aria-label="Reis langs de plekken"></canvas>
+    <div class="pl-busy" id="plBusy" hidden><div class="pl-busy-in"><span class="disc spin" aria-hidden="true"></span><p id="plBusyText">Laden…</p><div class="bar"><i id="plBusyBar"></i></div><button class="btn btn-ghost btn-sm" type="button" id="plCancel" hidden>Opname stoppen</button></div></div>
+  </div>
+  <div class="pl-ctl">
+    <div class="pl-row">
+      <button class="icon-btn" type="button" id="plPrev" aria-label="Vorige plek">⏮</button>
+      <button class="icon-btn big" type="button" id="plPlay" aria-label="Afspelen">▶</button>
+      <button class="icon-btn" type="button" id="plNext" aria-label="Volgende plek">⏭</button>
+      <input type="range" id="plSeek" min="0" max="1000" value="0" aria-label="Positie in de reis">
+      <span class="pl-time" id="plTime">0:00 / 0:00</span>
+    </div>
+    <div class="pl-row pl-opts">
+      <label>Per plek <select id="plStop"><option value="12">12 s</option><option value="16" selected>16 s</option><option value="20">20 s</option><option value="24">24 s</option></select></label>
+      <label>Volgorde <select id="plOrder"><option value="jaar">Op jaartal</option><option value="route">Als route</option></select></label>
+      <label>Muziek <select id="plMusic"><option value="on">Fragmenten</option><option value="off">Uit</option><option value="own">Eigen muziek…</option></select></label>
+      <input type="file" id="plOwn" accept="audio/*" hidden>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" type="button" id="plFull">Volledig scherm</button>
+      <button class="btn btn-red btn-sm" type="button" id="plRec"><span class="rec-dot" aria-hidden="true"></span>Opnemen als video</button>
+    </div>
+    <p class="pl-note" id="plNote">Video in 1920×1080 voor YouTube. Hoezen en muziekfragmenten zijn auteursrechtelijk beschermd: YouTube kan daar een claim op leggen. Kies dan <em>Muziek: uit</em> of je eigen muziek.</p>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="data.js?v=9"></script>
+<script src="tour.js?v=9"></script>
+<script src="app.js?v=9"></script>
+</body>
+</html>
