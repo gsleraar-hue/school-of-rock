@@ -44,7 +44,7 @@
     'Of begin met een stad:': 'Or start with a city:', 'in': 'in', 'Speel mijn reis': 'Play my trip', 'Reis leegmaken': 'Clear trip',
     'Wandelroute in Google Maps ↗': 'Walking route in Google Maps ↗', 'Op de kaart ↗': 'On the map ↗', 'uit je reis halen': 'remove from your trip',
     'Wil je alle plekken uit je reis halen?': 'Remove all places from your trip?',
-    'Plaatplekken – waar de muziek werd gemaakt': 'Plaatplekken – where the music was made',
+    'Plaatplekken – waar de muziek werd gemaakt': 'Record Places – where the music was made',
     // speler
     'De hele reis': 'The whole trip', 'De reis wordt klaargezet…': 'Getting the trip ready…', 'Afspelen': 'Play',
     'Je eigen muziek klinkt onder de hele reis': 'Your own music now plays under the whole trip', 'Dit geluidsbestand kan niet worden gelezen': 'This audio file cannot be read', 'Eigen: ': 'Own: ',
@@ -77,16 +77,17 @@
     });
   }
 
+  window.SITE = LANG === 'en' ? 'Record Places' : 'Plaatplekken';
   /* vaste teksten in index.html */
   const set = (sel, txt, attr) => document.querySelectorAll(sel).forEach(el => { if (attr) el.setAttribute(attr, txt); else el.textContent = txt; });
   if (LANG === 'en') {
     document.title = EN['Plaatplekken – waar de muziek werd gemaakt'];
     const md = document.querySelector('meta[name=description]'); if (md) md.content = 'A trip past the places where famous records were recorded, photographed and played. With a map, stories, visiting tips and a playable trip.';
-    set('.skip', 'Skip to content'); set('.logo', 'Plaatplekken, to the front page', 'aria-label'); set('.nav', 'Main menu', 'aria-label');
+    set('.skip', 'Skip to content'); set('.logo', 'Record Places, to the front page', 'aria-label'); const lg = document.querySelector('.logo'); if (lg) lg.lastChild.textContent = 'Record Places'; set('.nav', 'Main menu', 'aria-label');
     set('.nav [data-nav=home]', 'Map'); set('.nav [data-nav=plekken]', 'All places');
     const r = document.querySelector('.nav [data-nav=reis]'); if (r) r.firstChild.textContent = 'My trip ';
     const hb = document.querySelector('header [data-play=all]'); if (hb) hb.lastChild.textContent = 'Play the trip';
-    const f = document.querySelector('.foot p'); if (f) f.innerHTML = '<strong>Plaatplekken</strong> is a trip past places where music history was written. Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.';
+    const f = document.querySelector('.foot p'); if (f) f.innerHTML = '<strong>Record Places</strong> is a trip past places where music history was written. Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.';
     set('#player', 'Play the trip', 'aria-label'); set('#plClose', 'Close', 'aria-label'); set('#plTitle', 'The trip'); set('#tour', 'Trip past the places', 'aria-label');
     set('#plBusyText', 'Loading…'); set('#plCancel', 'Stop recording'); set('#plPrev', 'Previous place', 'aria-label'); set('#plPlay', 'Play', 'aria-label');
     set('#plNext', 'Next place', 'aria-label'); set('#plSeek', 'Position in the trip', 'aria-label'); set('#plFull', 'Full screen');

@@ -163,7 +163,7 @@
       <section class="near"><h2>${T('In de buurt')}</h2><div class="grid">${near.map(({ q, d }) => card(q).replace('<p class="meta">', `<p class="meta">${fmtKm(d)} · `)).join('')}</div></section>
       <nav class="pn" aria-label="${T('Vorige en volgende plek')}">${prev ? `<a href="#/plek/${prev.id}"><small>← ${prev.year}</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a href="#/plek/${next.id}"><small>${next.year} →</small><b>${esc(next.name)}</b></a>` : ''}</nav>
     </div></section>`;
-    document.title = `${p.name}, ${p.city} · Plaatplekken`; if (p.color) document.documentElement.style.setProperty('--acc', p.color);
+    document.title = `${p.name}, ${p.city} · ${window.SITE || 'Plaatplekken'}`; if (p.color) document.documentElement.style.setProperty('--acc', p.color);
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
     if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png`; }
@@ -259,7 +259,7 @@
     try {
       const res = await player.record(s => { if (s.phase === 'laden') busy(true, T('Kaart en beelden laden…'), s.p); else { busy(false); btn.innerHTML = `<span class="rec-dot" aria-hidden="true"></span>${T('Stop opname')} · ${Math.round(s.p * 100)}%`; } });
       busy(false); const a = document.createElement('a'); a.href = URL.createObjectURL(res.blob);
-      a.download = `plaatplekken-${plTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${res.ext}`; document.body.appendChild(a); a.click(); a.remove();
+      a.download = `${(window.SITE || 'Plaatplekken').toLowerCase().replace(' ', '-')}-${plTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${res.ext}`; document.body.appendChild(a); a.click(); a.remove();
       toast(`${T('Video opgeslagen als')} .${res.ext}`);
     } catch (err) { busy(false); alert(err.message); }
     recBusy = false; btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Opnemen als video');

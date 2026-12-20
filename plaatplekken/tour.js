@@ -438,7 +438,7 @@
       const yrs = this.places.map(p => p.year), n = this.places.length, x = 150;
       ctx.fillStyle = BLUE; ctx.fillRect(x, 250, 120, 16);
       this.label(intro ? `${(window.T || (s => s))('EEN REIS LANGS')} ${n} ${(window.T || (s => s))('PLEKKEN')} · ${Math.min(...yrs)}–${Math.max(...yrs)}` : (window.T || (s => s))('EINDE VAN DE REIS'), x, 330, 30, FG, 6);
-      let ts = 300; this.display(ts); const room = W - 330 - 190 - 70 - x; while (ctx.measureText('PLAATPLEKKEN').width > room && ts > 120) { ts -= 6; this.display(ts); } ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', x - 8, 600);
+      let ts = 300; this.display(ts); const room = W - 330 - 190 - 70 - x; while (ctx.measureText((window.SITE || 'Plaatplekken').toUpperCase()).width > room && ts > 120) { ts -= 6; this.display(ts); } ctx.fillStyle = FG; ctx.fillText((window.SITE || 'Plaatplekken').toUpperCase(), x - 8, 600);
       ctx.fontStretch = 'normal'; ctx.font = '400 50px Archivo'; ctx.fillStyle = 'rgba(243,241,236,.85)';
       { const t = window.T || (s => s); if (intro) ctx.fillText(t('Waar de muziekgeschiedenis werd gemaakt'), x, 700); else { ctx.fillText(t('Alle plekken, verhalen en bezoektips op ').trim(), x, 700); ctx.font = '700 50px Archivo'; ctx.fillStyle = FG; ctx.fillText(this.opts.url, x, 768); } }
       drawVinyl(ctx, W - 330, 560, 190, performance.now() / 700, BLUE);
@@ -447,10 +447,10 @@
     drawBrand(seg, lt) {
       if (seg.type === 'intro' || seg.type === 'outro') return;
       const ctx = this.ctx; ctx.save();
-      const pad = 22, x0 = 64; this.display(40); const tw = ctx.measureText('PLAATPLEKKEN').width;
+      const pad = 22, x0 = 64; this.display(40); const tw = ctx.measureText((window.SITE || 'Plaatplekken').toUpperCase()).width;
       ctx.fillStyle = BG; ctx.fillRect(x0, 56, pad + 40 + 16 + tw + pad, 64);
       drawVinyl(ctx, x0 + pad + 20, 88, 20, this.T * 3, seg.i >= 0 ? this.acc(seg.i) : BLUE);
-      this.display(40); ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', x0 + pad + 40 + 16, 103);
+      this.display(40); ctx.fillStyle = FG; ctx.fillText((window.SITE || 'Plaatplekken').toUpperCase(), x0 + pad + 40 + 16, 103);
       ctx.fontStretch = 'normal'; ctx.font = '400 18px Archivo'; ctx.fillStyle = 'rgba(243,241,236,.7)'; ctx.textAlign = 'right';
       ctx.fillText((window.T || (s => s))('Kaart © OpenStreetMap-bijdragers'), W - 24, H - 18);
       ctx.restore();
