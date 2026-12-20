@@ -74,6 +74,10 @@ p{margin:0 0 1em}
 .stack figcaption b{display:block;font:900 28px/.95 var(--display);font-stretch:68%;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
 .rec{background:repeating-radial-gradient(circle,#0c0c0c 0 2px,#1c1c1c 2px 4px)}
 .rec::after{content:"";position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,var(--lab,var(--acc)) 9% 100%)}
+.stack .rec::after{background:radial-gradient(circle,#fff 0 8%,transparent 9%),linear-gradient(transparent 46%,rgba(255,255,255,.6) 46% 54%,transparent 54%) 50% 50%/62% 100% no-repeat,var(--lab,var(--acc))}
+.stack .rec::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 18deg,rgba(255,255,255,.13) 34deg,transparent 52deg 198deg,rgba(255,255,255,.13) 214deg,transparent 232deg)}
+.stack.out .rec::before,.stack.out .rec::after{animation:spin 1.8s linear 1.4s infinite}
+@media (prefers-reduced-motion:reduce){.stack.out .rec::before,.stack.out .rec::after{animation:none}}
 .playing .rec{animation:spin 1.8s linear infinite}
 
 .facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin-top:56px}
