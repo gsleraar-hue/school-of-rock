@@ -36,7 +36,7 @@
     'Schuif tussen de hoes van toen en de plek nu': 'Slide between the sleeve then and the place now',
     '← Alle plekken': '← All places', 'Bezoeken': 'Visiting', 'Erheen': 'Getting there', 'Adres': 'Address', 'Wat kun je zien': 'What you can see', 'Tip': 'Tip',
     'Open in Google Maps ↗': 'Open in Google Maps ↗', 'Kaart van': 'Map of', 'In de buurt': 'Nearby', 'Vorige en volgende plek': 'Previous and next place',
-    'Dit fragment kan niet worden afgespeeld': 'This snippet cannot be played', 'Klik nog een keer om te luisteren': 'Click again to listen', 'Deze plek bestaat niet': 'This place does not exist', 'Bekijk alle plekken': 'See all places',
+    'Dit fragment kan niet worden afgespeeld': 'This snippet cannot be played', 'Waar de muziekgeschiedenis werd gemaakt': 'Where music history was made', 'Alle plekken, verhalen en bezoektips op ': 'All places, stories and visiting tips at ', 'Klik nog een keer om te luisteren': 'Click again to listen', 'Deze plek bestaat niet': 'This place does not exist', 'Bekijk alle plekken': 'See all places',
     // reis
     'Mijn reis': 'My trip', 'Stel je reis samen': 'Put your trip together', 'Je reis is nog leeg': 'Your trip is still empty',
     'Klik bij een plek op <b>Mee op reis</b>. Hier zie je daarna alles per land en stad, met een wandelroute in Google Maps. Je kunt je reis ook afspelen en als video opslaan.':

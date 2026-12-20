@@ -137,9 +137,9 @@
       <div class="look-grid"><figure class="look-photo"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}">${looks.map((l, k) => `<button type="button" class="hot" style="left:${l.x * 100}%;top:${l.y * 100}%" data-k="${k}" aria-label="${T('Kijkpunt')} ${k + 1}">${k + 1}</button>`).join('')}</figure>
       <ol class="look-list">${looks.map((l, k) => `<li data-k="${k}"><b>${k + 1}</b><span>${esc(l.tekst.replace(/^(Kijk|Look):\s*/i, '').replace(/^./, c => c.toUpperCase()))}</span></li>`).join('')}</ol></div></section>` : '';
     const sb = p.silBox || p.sil;
-    const silHtml = p.sil ? `<section class="onsleeve"><div class="sec-head"><div><span class="kicker"><span class="dot"></span>${T('Op de hoes')}</span><h2>${esc(p.sil.label || T('Op de hoes'))}</h2></div></div>
-      <div class="sleeve-pair"><figure class="sp-cover"><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="sp-box" style="left:${sb.x * 100}%;top:${sb.y * 100}%;width:${sb.w * 100}%;height:${sb.h * 100}%"></span></figure>
-      <figure class="sp-sil"><canvas id="silcv" aria-label="${T('Silhouet')}: ${esc(p.sil.label || '')}"></canvas></figure></div></section>` : '';
+    const silHtml = p.sil ? `<figure class="hsil"><figcaption class="kicker"><span class="dot"></span>${T('Op de hoes')}: ${esc(p.sil.label || '')}</figcaption>
+          <div class="hsil-row"><span class="hsil-cover"><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="sp-box" style="left:${sb.x * 100}%;top:${sb.y * 100}%;width:${sb.w * 100}%;height:${sb.h * 100}%"></span></span>
+          <span class="hsil-shape"><canvas id="silcv" aria-label="${T('Silhouet')}: ${esc(p.sil.label || '')}"></canvas></span></div></figure>` : '';
     const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div></div>`
       : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div></div>`;
     main.innerHTML = `<section class="page"><div class="wrap">
@@ -152,9 +152,9 @@
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
           <div class="row"><button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>${tripBtn(p.id)}</div>
           ${v.status ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
+          ${silHtml}
         </div>
       </div>
-      ${silHtml}
       <div class="place-body">
         <div class="story">${story}</div>
         <aside class="visit" aria-label="${T('Bezoeken')}">
@@ -224,7 +224,7 @@
     pl.hidden = false; document.body.style.overflow = 'hidden'; audio.pause(); setPlaying(false);
     const cv = $('#tour');
     if (!player) {
-      player = new PlaatTour.Player(cv, ordered(), { stop: +$('#plStop').value, url: location.host || 'plaatplekken.gsleraar.workers.dev' });
+      player = new PlaatTour.Player(cv, ordered(), { stop: +$('#plStop').value, url: 'sorock.nl/plaatplekken' });
       player.onstate = syncPl; window.ppPlayer = player;
     } else { player.pause(); player.setPlaces(ordered()); player.seek(0); }
     syncPl(); $('#plPlay').focus();

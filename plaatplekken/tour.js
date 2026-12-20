@@ -138,7 +138,7 @@
   class Player {
     constructor(canvas, places, opts) {
       this.cv = canvas; canvas.width = W; canvas.height = H; this.ctx = canvas.getContext('2d');
-      this.opts = Object.assign({ stop: 16, music: true, ownMusic: null, url: location.host }, opts || {});
+      this.opts = Object.assign({ stop: 16, music: true, ownMusic: null, url: 'sorock.nl/plaatplekken' }, opts || {});
       this.setPlaces(places);
       this.playing = false; this.T = 0; this.onstate = () => { }; this.assets = {};
       this.ac = null; this.src = null; this.srcIdx = -1;
@@ -213,7 +213,7 @@
       this.recDest = this.ac.createMediaStreamDestination(); this.master.connect(this.recDest);
       return this.ac;
     }
-    stopAudio() { if (this.src) { try { this.src.stop(); } catch (e) { } this.src = null; } this.srcIdx = -1; if (this.crackleSrc) { try { this.crackleSrc.stop(); } catch (e) { } this.crackleSrc = null; } if (this.own) { try { this.own.stop(); } catch (e) { } this.own = null; } }
+    stopAudio() { if (this.srcs) { for (const k in this.srcs) { try { this.srcs[k].src.stop(); } catch (e) { } } this.srcs = {}; } if (this.src) { try { this.src.stop(); } catch (e) { } this.src = null; } this.srcIdx = -1; if (this.crackleSrc) { try { this.crackleSrc.stop(); } catch (e) { } this.crackleSrc = null; this.crackleTgt = null; } if (this.own) { try { this.own.stop(); } catch (e) { } this.own = null; } }
     syncAudio(seg, local) {
       if (!this.ac || !this.playing) return;
       const ac = this.ac, now = ac.currentTime;
@@ -226,42 +226,22 @@
         return;
       }
       if (!this.opts.music) return;
-      // muziek loopt door tijdens de vlucht naar de volgende plek en zakt daar weg
-      const k = this.segs.indexOf(seg), prv = this.segs[k - 1];
-      const stopSeg = seg.type === 'stop' ? seg : (seg.type === 'fly' && prv && prv.type === 'stop' ? prv : null);
-      const want = stopSeg ? stopSeg.i : -1;
-      this.ensureCrackle();
-      if (want !== this.srcIdx) {
-        if (this.src) { const old = this.src, og = this.srcG; og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(og.gain.value, now); og.gain.linearRampToValueAtTime(0, now + .5); old.stop(now + .6); this.src = null; }
-        this.srcIdx = -1;
-        if (want >= 0) {
-          const buf = this.audioBuf(want);
-          if (buf) {
-            const nx = this.segs[this.segs.indexOf(stopSeg) + 1];
-            const w0 = stopSeg.t0, sEnd = stopSeg.t0 + stopSeg.dur, w1 = nx && nx.type === 'fly' ? nx.t0 + nx.dur : sEnd;
-            const pts = [[w0, 0], [w0 + 1, .9], [sEnd - .6, .9], [sEnd + .6, .5], [Math.max(sEnd + .7, w1 - 1.4), .5], [w1 - .05, 0]];
-            const v = t => { for (let j = 1; j < pts.length; j++) if (t <= pts[j][0]) { const [a0, b0] = pts[j - 1], [a1, b1] = pts[j]; return b0 + (b1 - b0) * clamp((t - a0) / Math.max(1e-3, a1 - a0), 0, 1); } return 0; };
-            const s = ac.createBufferSource(); s.buffer = buf; s.loop = w1 - w0 > buf.duration; const g = ac.createGain(); s.connect(g); g.connect(this.master);
-            const T = this.T; g.gain.setValueAtTime(v(T), now);
-            pts.forEach(([t, val]) => { if (t > T) g.gain.linearRampToValueAtTime(val, now + (t - T)); });
-            s.start(now, (T - w0) % buf.duration); s.stop(now + (w1 - T) + .1); this.src = s; this.srcG = g; this.srcIdx = want;
-            if (seg.type === 'stop' && T - w0 < .35) this.needle(now);
-          }
-        }
-      }
-    }
-    /* geluid van een plaat: zacht geknister onder de reis en een naald bij elke landing (zelf gemaakt, geen rechten) */
-    noiseBuf(sec, fn) { const ac = this.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = fn(i / ac.sampleRate, i); } return b; }
-    ensureCrackle() {
-      if (this.crackleSrc) return; const ac = this.ac;
-      if (!this.crackleBuf) { let lp = 0; this.crackleBuf = this.noiseBuf(6, () => { lp = lp * .97 + (Math.random() * 2 - 1) * .03; const pop = Math.random() < .0006 ? (Math.random() * 2 - 1) * .9 : 0; return lp * .5 + pop; }); }
-      const s = ac.createBufferSource(); s.buffer = this.crackleBuf; s.loop = true; const g = ac.createGain(); g.gain.value = 0; s.connect(g); g.connect(this.master);
-      s.start(); g.gain.linearRampToValueAtTime(.16, ac.currentTime + 1.5); this.crackleSrc = s;
-    }
-    needle(at) {
-      const ac = this.ac;
-      if (!this.needleBuf) this.needleBuf = this.noiseBuf(1.1, t => { const thump = Math.sin(2 * Math.PI * 55 * t) * Math.exp(-t * 18) * .8; const hiss = (Math.random() * 2 - 1) * Math.exp(-t * 9) * .25; const pop = Math.random() < .002 ? (Math.random() * 2 - 1) * .7 : 0; return thump + hiss + pop * Math.exp(-t * 2); });
-      const s = ac.createBufferSource(); s.buffer = this.needleBuf; const g = ac.createGain(); g.gain.value = .55; s.connect(g); g.connect(this.master); s.start(at);
+      // elk fragment loopt door tijdens de vlucht en vloeit over in het volgende (fade out / fade in)
+      const XF = 3, T = this.T; this.srcs = this.srcs || {};
+      const stops = this.segs.filter(x => x.type === 'stop');
+      const win = st => { const nx = this.segs[this.segs.indexOf(st) + 1]; const end = nx && nx.type === 'fly' ? nx.t0 + nx.dur : st.t0 + st.dur + 1.5; return [st.t0 - XF, st.t0 + st.dur, end]; };
+      const want = new Set();
+      stops.forEach(st => {
+        const [w0, sEnd, w1] = win(st); if (T < w0 || T >= w1 - .05) return; want.add(st.i);
+        if (this.srcs[st.i]) return;
+        const buf = this.audioBuf(st.i); if (!buf) return;
+        const pts = [[w0, 0], [w0 + XF, .9], [sEnd, .9], [sEnd + 1.5, .6], [Math.max(sEnd + 1.6, w1 - XF), .6], [w1, 0]];
+        const v = t => { for (let j = 1; j < pts.length; j++) if (t <= pts[j][0]) { const [a0, b0] = pts[j - 1], [a1, b1] = pts[j]; return b0 + (b1 - b0) * clamp((t - a0) / Math.max(1e-3, a1 - a0), 0, 1); } return 0; };
+        const src = ac.createBufferSource(); src.buffer = buf; src.loop = w1 - w0 > buf.duration; const g = ac.createGain(); src.connect(g); g.connect(this.master);
+        g.gain.setValueAtTime(v(T), now); pts.forEach(([t, val]) => { if (t > T) g.gain.linearRampToValueAtTime(val, now + (t - T)); });
+        src.start(now, (T - w0) % buf.duration); src.stop(now + (w1 - T) + .1); this.srcs[st.i] = { src, g };
+      });
+      for (const k of Object.keys(this.srcs)) if (!want.has(+k)) { const o = this.srcs[k]; try { o.g.gain.cancelScheduledValues(now); o.g.gain.setValueAtTime(o.g.gain.value, now); o.g.gain.linearRampToValueAtTime(0, now + .3); o.src.stop(now + .35); } catch (e) { } delete this.srcs[k]; }
     }
     play() {
       this.ensureAudio(); this.ac.resume();
@@ -458,9 +438,9 @@
       const yrs = this.places.map(p => p.year), n = this.places.length, x = 150;
       ctx.fillStyle = BLUE; ctx.fillRect(x, 250, 120, 16);
       this.label(intro ? `${(window.T || (s => s))('EEN REIS LANGS')} ${n} ${(window.T || (s => s))('PLEKKEN')} · ${Math.min(...yrs)}–${Math.max(...yrs)}` : (window.T || (s => s))('EINDE VAN DE REIS'), x, 330, 30, FG, 6);
-      this.display(300); ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', x - 8, 600);
+      let ts = 300; this.display(ts); const room = W - 330 - 190 - 70 - x; while (ctx.measureText('PLAATPLEKKEN').width > room && ts > 120) { ts -= 6; this.display(ts); } ctx.fillStyle = FG; ctx.fillText('PLAATPLEKKEN', x - 8, 600);
       ctx.fontStretch = 'normal'; ctx.font = '400 50px Archivo'; ctx.fillStyle = 'rgba(243,241,236,.85)';
-      ctx.fillText(intro ? 'Waar de muziekgeschiedenis werd gemaakt' : 'Alle plekken, verhalen en bezoektips op ' + this.opts.url, x, 700);
+      { const t = window.T || (s => s); if (intro) ctx.fillText(t('Waar de muziekgeschiedenis werd gemaakt'), x, 700); else { ctx.fillText(t('Alle plekken, verhalen en bezoektips op ').trim(), x, 700); ctx.font = '700 50px Archivo'; ctx.fillStyle = FG; ctx.fillText(this.opts.url, x, 768); } }
       drawVinyl(ctx, W - 330, 560, 190, performance.now() / 700, BLUE);
       ctx.restore();
     }
