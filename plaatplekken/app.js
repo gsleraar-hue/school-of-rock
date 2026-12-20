@@ -34,7 +34,7 @@
   }
   const gmaps = list => list.length === 1 ? `https://www.google.com/maps/search/?api=1&query=${list[0].lat},${list[0].lon}` :
     `https://www.google.com/maps/dir/?api=1&origin=${list[0].lat},${list[0].lon}&destination=${list[list.length - 1].lat},${list[list.length - 1].lon}` + (list.length > 2 ? '&waypoints=' + encodeURIComponent(list.slice(1, -1).map(p => p.lat + ',' + p.lon).join('|')) : '') + '&travelmode=walking';
-  const cover = p => `covers/${p.id}.jpg`, photo = p => `photos/${p.id}.jpg`;
+  const cover = p => `covers/${p.id}.jpg`, photo = p => p.nofoto ? cover(p) : `photos/${p.id}.jpg`;
   const decOf = y => DEC.filter(d => y >= d[0]).pop()[1];
   function clearMaps() { maps.forEach(m => m.remove()); maps = []; }
   function baseMap(el, opts) {
