@@ -159,7 +159,7 @@
           <h1>${esc(p.name)}</h1>
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
           <div class="row"><button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>${tripBtn(p.id)}</div>
-          ${v.status ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
+          ${STATUS[v.status] ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
           ${silHtml}
         </div>
       </div>
@@ -203,7 +203,7 @@
     const countries = Object.keys(byC).sort((a, b) => a.localeCompare(b, window.LANG));
     main.innerHTML = `<section class="page"><div class="wrap"><span class="kicker">${T('Mijn reis')}</span><h1>${list.length} ${T(list.length === 1 ? 'plek' : 'plekken')} ${T('in')} ${countries.length} ${T(countries.length === 1 ? 'land' : 'landen')}</h1>
       <div class="trip-actions"><button class="btn btn-red" type="button" data-play="trip"><span class="ico-play" aria-hidden="true"></span>${T('Speel mijn reis')}</button><button class="btn btn-ghost" type="button" id="clear">${T('Reis leegmaken')}</button></div>
-      <div class="trip"><div>${countries.map(c => `<section class="country"><h2>${esc(c)}</h2>${Object.keys(byC[c]).sort().map(city => { const l = routeOrder(byC[c][city]); return `<div class="city"><div class="city-head"><h3>${esc(city)}</h3>${l.length > 1 ? `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Wandelroute in Google Maps ↗')}</a>` : `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Op de kaart ↗')}</a>`}</div>${l.map(p => `<div class="titem"><img src="${cover(p)}" alt=""><a href="#/plek/${p.id}"><b>${esc(p.name)}</b><span>${esc(p.artist)} · ${p.year}${p.visit && p.visit.status ? ' · ' + STATUS[p.visit.status].toLowerCase() : ''}</span></a><button type="button" data-del="${p.id}" aria-label="${esc(p.name)}: ${T('uit je reis halen')}">✕</button></div>`).join('')}</div>`; }).join('')}</section>`).join('')}</div>
+      <div class="trip"><div>${countries.map(c => `<section class="country"><h2>${esc(c)}</h2>${Object.keys(byC[c]).sort().map(city => { const l = routeOrder(byC[c][city]); return `<div class="city"><div class="city-head"><h3>${esc(city)}</h3>${l.length > 1 ? `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Wandelroute in Google Maps ↗')}</a>` : `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Op de kaart ↗')}</a>`}</div>${l.map(p => `<div class="titem"><img src="${cover(p)}" alt=""><a href="#/plek/${p.id}"><b>${esc(p.name)}</b><span>${esc(p.artist)} · ${p.year}${p.visit && STATUS[p.visit.status] ? ' · ' + STATUS[p.visit.status].toLowerCase() : ''}</span></a><button type="button" data-del="${p.id}" aria-label="${esc(p.name)}: ${T('uit je reis halen')}">✕</button></div>`).join('')}</div>`; }).join('')}</section>`).join('')}</div>
       <div class="trip-map"><div class="map" id="tripmap"></div></div></div></div></section>`;
     $('#clear').onclick = async () => { if (await ask(T('Wil je alle plekken uit je reis halen?'), { ok: T('Leegmaken'), danger: true })) { trip.clear(); saveTrip(); viewTrip(); } };
     $$('[data-del]').forEach(b => b.onclick = () => { trip.delete(b.dataset.del); saveTrip(); viewTrip(); });
