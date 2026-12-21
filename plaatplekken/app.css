@@ -78,7 +78,6 @@ p{margin:0 0 1em}
 .stack .rec::before,.duo .rec::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 18deg,rgba(255,255,255,.34) 34deg,transparent 52deg 198deg,rgba(255,255,255,.34) 214deg,transparent 232deg)}
 .stack.out .rec::before,.stack.out .rec::after,.duo.out .rec::before,.duo.out .rec::after{animation:spin 1.8s linear 1.4s infinite}
 @media (prefers-reduced-motion:reduce){.stack.out .rec::before,.stack.out .rec::after,.duo.out .rec::before,.duo.out .rec::after{animation:none}}
-.playing .rec{animation:spin 1.8s linear infinite}
 
 .facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin-top:56px}
 .facts div{padding:16px 16px 18px 0;font:500 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
