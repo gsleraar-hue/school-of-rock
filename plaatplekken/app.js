@@ -291,5 +291,13 @@
     else if (e.key === 'ArrowLeft' && e.target.type !== 'range') player.jump(-1);
   });
 
+  /* pijltjes links/rechts: vorige/volgende plek op een plekpagina */
+  document.addEventListener('keydown', e => {
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!pl.hidden || document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
+    const a = $$('nav.pn a').find(x => /←/.test(x.textContent) === (e.key === 'ArrowLeft'));
+    if (a) { e.preventDefault(); a.click(); }
+  });
+
   saveTrip(); route();
 })();
