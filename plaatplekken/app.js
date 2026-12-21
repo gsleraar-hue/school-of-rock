@@ -148,8 +148,9 @@
     const sb = p.silBox || p.sil;
     const silBg = p.sil ? `<canvas id="silcv" class="hsil-bg" aria-hidden="true"></canvas>` : '';
     const silHtml = p.sil ? `<p class="hsil-cap kicker"><span class="dot"></span>${T('Op de hoes')}: ${esc(p.sil.label || '')}</p>` : '';
-    const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div></div>`
-      : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div></div>`;
+    const hnav = (prev ? `<a class="hnav l" href="#/plek/${prev.id}" aria-label="${T('Vorige plek')}: ${esc(prev.name)}">←</a>` : '') + (next ? `<a class="hnav r" href="#/plek/${next.id}" aria-label="${T('Volgende plek')}: ${esc(next.name)}">→</a>` : '');
+    const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div>${hnav}</div>`
+      : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div>${hnav}</div>`;
     main.innerHTML = `<section class="page"><div class="wrap">
       <a class="crumb" href="#/plekken">${T('← Alle plekken')}</a>
       <div class="place-hero">
