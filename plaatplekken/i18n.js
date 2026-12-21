@@ -4,8 +4,12 @@
   const qs = new URLSearchParams(location.search).get('lang');
   let stored = null; try { stored = localStorage.getItem('pp-lang'); } catch (e) { }
   const auto = /^nl\b/i.test(navigator.language || 'nl') ? 'nl' : 'en';
-  const LANG = qs === 'en' || qs === 'nl' ? qs : stored === 'en' || stored === 'nl' ? stored : auto;
+  // Engelse ingang /recordplaces/ (zelfde bestanden via <base>); de map in het adres bepaalt de taal
+  const EN_PATH = /\/recordplaces\//.test(location.pathname), NL_PATH = /\/plaatplekken\//.test(location.pathname);
+  if (NL_PATH && qs === 'en') { location.replace(location.pathname.replace(/\/plaatplekken\/.*$/, '/recordplaces/') + location.hash); }
+  const LANG = EN_PATH ? 'en' : NL_PATH ? 'nl' : qs === 'en' || qs === 'nl' ? qs : stored === 'en' || stored === 'nl' ? stored : auto;
   if (qs) try { localStorage.setItem('pp-lang', qs); } catch (e) { }
+  window.SITE_URL = /sorock\.nl$/.test(location.hostname) || NL_PATH || EN_PATH ? (LANG === 'en' ? 'sorock.nl/recordplaces' : 'sorock.nl/plaatplekken') : 'sorock.nl/plaatplekken';
   window.LANG = LANG;
   document.documentElement.lang = LANG;
 
@@ -70,7 +74,7 @@
       p.city = CITY[p.city] || p.city; p.country = COUNTRY[p.country] || p.country; if (p.kind) p.kind = KIND[p.kind] || p.kind;
       const e = tr[p.id]; if (!e) return;
       ['name', 'kop', 'story'].forEach(k => { if (e[k]) p[k] = e[k]; });
-      if (e.sections && e.sections.length) p.sections = e.sections;
+      if (e.sections && e.sections.length) p.sections = e.sections.map((s, i) => { const o = p.sections && p.sections[i]; return o && o.img ? Object.assign({}, s, { img: Object.assign({}, o.img, s.imgCap ? { cap: s.imgCap } : {}) }) : s; });
       if (e.look && p.look) p.look = p.look.map((l, i) => e.look[i] && e.look[i].tekst ? Object.assign({}, l, { tekst: e.look[i].tekst }) : l);
       if (e.silLabel && p.sil) p.sil = Object.assign({}, p.sil, { label: e.silLabel });
       if (e.visit && p.visit) p.visit = Object.assign({}, p.visit, e.visit, { status: p.visit.status });
@@ -96,15 +100,17 @@
     const o = (id, v, t) => { const x = document.querySelector(`#${id} option[value="${v}"]`); if (x) x.textContent = t; };
     o('plOrder', 'jaar', 'By year'); o('plOrder', 'route', 'As a route'); o('plMusic', 'on', 'Snippets'); o('plMusic', 'off', 'Off'); o('plMusic', 'own', 'Own music…');
     const rec = document.getElementById('plRec'); if (rec) rec.lastChild.textContent = 'Record as video';
-    const n = document.getElementById('plNote'); if (n) n.innerHTML = 'Video in 1920×1080 for YouTube. Sleeves and music snippets are protected by copyright: YouTube may place a claim on them. If so, choose <em>Music: off</em> or your own music.';
   }
+  if (document.querySelector('base')) document.addEventListener('click', e => { const l = e.target.closest && e.target.closest('a[href^="#"]'); if (!l || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return; e.preventDefault(); location.hash = l.getAttribute('href'); }, true);
   /* taalknop */
   const top = document.querySelector('header.top'), play = top && top.querySelector('[data-play=all]');
   if (top) {
     const other = LANG === 'en' ? 'nl' : 'en', a = document.createElement('a');
     a.className = 'lang'; a.href = `?lang=${other}`; a.hreflang = other; a.lang = other; a.textContent = other.toUpperCase();
     a.setAttribute('aria-label', other === 'en' ? 'English version' : 'Nederlandse versie');
-    a.addEventListener('click', e => { e.preventDefault(); try { localStorage.setItem('pp-lang', other); } catch (er) { } location.href = location.pathname + `?lang=${other}` + location.hash; });
+    const otherPath = EN_PATH ? location.pathname.replace(/\/recordplaces\/.*$/, /sorock\.nl$/.test(location.hostname) ? '/plaatplekken/' : '/?lang=nl') : NL_PATH ? location.pathname.replace(/\/plaatplekken\/.*$/, '/recordplaces/') : null;
+    if (otherPath) a.href = otherPath;
+    a.addEventListener('click', e => { e.preventDefault(); try { localStorage.setItem('pp-lang', other); } catch (er) { } location.href = (otherPath || location.pathname + `?lang=${other}`) + location.hash; });
     top.insertBefore(a, play);
   }
 })();

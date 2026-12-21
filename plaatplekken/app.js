@@ -126,10 +126,10 @@
     const i = P.indexOf(p), prev = P[i - 1], next = P[i + 1], v = p.visit || {};
     const near = P.filter(q => q !== p).map(q => ({ q, d: km(p, q) })).sort((a, b) => a.d - b.d).slice(0, 4);
     const paras = t => (t || '').split(/\n\n+/).map(x => `<p>${esc(x)}</p>`).join('');
-    const story = p.sections && p.sections.length ? p.sections.map((s, k) => `<section class="sect"><h2><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.kop)}</h2>${paras(s.tekst)}</section>`).join('') : paras(p.story);
+    const story = p.sections && p.sections.length ? p.sections.map((s, k) => `<section class="sect"><h2><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.kop)}</h2>${paras(s.tekst)}${s.img ? `<figure class="sect-img"><img src="${s.img.src}" alt="${esc(s.img.cap)}" loading="lazy"><figcaption>${esc(s.img.cap)}</figcaption></figure>` : ''}</section>`).join('') : paras(p.story);
     const looks = (p.look || []).filter(l => l && l.tekst);
     const lookHtml = looks.length ? `<section class="looks"><div class="sec-head"><div><span class="kicker"><span class="dot"></span>${T('Ontdek de plek')}</span><h2>${T('Kijk goed')}</h2></div><p>${T('Wat je op de foto van nu nog terugziet van het verhaal.')}</p></div>
-      <div class="look-grid"><figure class="look-photo"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}">${looks.map((l, k) => `<button type="button" class="hot" style="left:${l.x * 100}%;top:${l.y * 100}%" data-k="${k}" aria-label="${T('Kijkpunt')} ${k + 1}">${k + 1}</button>`).join('')}</figure>
+      <div class="look-grid"><figure class="look-photo"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}">${looks.map((l, k) => `<button type="button" class="hot" style="left:${l.x * 100}%;top:${l.y * 100}%" data-k="${k}" aria-label="${T('Kijkpunt')} ${k + 1}"><span>${k + 1}</span></button>`).join('')}</figure>
       <ol class="look-list">${looks.map((l, k) => `<li data-k="${k}"><b>${k + 1}</b><span>${esc(l.tekst.replace(/^(Kijk|Look):\s*/i, '').replace(/^./, c => c.toUpperCase()))}</span></li>`).join('')}</ol></div></section>` : '';
     const sb = p.silBox || p.sil;
     const silBg = p.sil ? `<canvas id="silcv" class="hsil-bg" aria-hidden="true"></canvas>` : '';
@@ -166,7 +166,7 @@
     document.title = `${p.name}, ${p.city} · ${window.SITE || 'Plaatplekken'}`; if (p.color) document.documentElement.style.setProperty('--acc', p.color);
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
-    if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png?v=2`; }
+    if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png?v=3`; }
     if (audio.paused && audioId !== p.id) { audio.preload = 'auto'; audio.src = `audio/${p.id}.mp3`; audioId = p.id; audio.load(); }   // fragment alvast laden
     $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); return; } if (audioId !== p.id) { audio.src = `audio/${p.id}.mp3`; audioId = p.id; } setPlaying(true); audio.play().catch(e => { if (e.name !== 'AbortError') { setPlaying(false); if (e.name === 'NotAllowedError') toast(T('Klik nog een keer om te luisteren')); } }); };
     const m = baseMap('mini', { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, attributionControl: true }).setView([p.lat, p.lon], 16);
@@ -220,7 +220,7 @@
     pl.hidden = false; document.body.style.overflow = 'hidden'; audio.pause(); setPlaying(false);
     const cv = $('#tour');
     if (!player) {
-      player = new PlaatTour.Player(cv, ordered(), { stop: +$('#plStop').value, url: 'sorock.nl/plaatplekken' });
+      player = new PlaatTour.Player(cv, ordered(), { stop: +$('#plStop').value, url: window.SITE_URL || 'sorock.nl/plaatplekken' });
       player.onstate = syncPl; window.ppPlayer = player;
     } else { player.pause(); player.setPlaces(ordered()); player.seek(0); }
     syncPl(); $('#plPlay').focus();
