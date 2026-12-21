@@ -67,8 +67,8 @@
   window.T = T;
 
   /* gegevens: Engelse teksten en namen invoegen */
-  const CITY = { 'Londen': 'London', 'Den Haag (Scheveningen)': 'The Hague (Scheveningen)', 'Berlijn': 'Berlin', 'Tokio': 'Tokyo' };
-  const COUNTRY = { 'Australië': 'Australia', 'Brazilië': 'Brazil', 'Cuba': 'Cuba', 'Duitsland': 'Germany', 'IJsland': 'Iceland', 'India': 'India', 'Jamaica': 'Jamaica', 'Japan': 'Japan', 'Nederland': 'Netherlands', 'Nigeria': 'Nigeria', 'Verenigd Koninkrijk': 'United Kingdom', 'Verenigde Staten': 'United States', 'Zwitserland': 'Switzerland' };
+  const CITY = { 'Londen': 'London', 'Den Haag (Scheveningen)': 'The Hague (Scheveningen)', 'Berlijn': 'Berlin', 'Tokio': 'Tokyo', 'Keulen': 'Cologne', 'Mexico-Stad': 'Mexico City', 'Isleworth (Londen)': 'Isleworth (London)', 'Romford (Londen)': 'Romford (London)', 'Pompeï': 'Pompeii' };
+  const COUNTRY = { 'Australië': 'Australia', 'Brazilië': 'Brazil', 'Cuba': 'Cuba', 'Duitsland': 'Germany', 'Frankrijk': 'France', 'Italië': 'Italy', 'Marokko': 'Morocco', 'Mexico': 'Mexico', 'IJsland': 'Iceland', 'India': 'India', 'Jamaica': 'Jamaica', 'Japan': 'Japan', 'Nederland': 'Netherlands', 'Nigeria': 'Nigeria', 'Verenigd Koninkrijk': 'United Kingdom', 'Verenigde Staten': 'United States', 'Zwitserland': 'Switzerland' };
   const KIND = { 'Plaat': 'Album', 'Liveplaat': 'Live album', 'Single': 'Single' };
   if (LANG === 'en' && window.PLEKKEN) {
     const tr = window.PLEKKEN_EN || {};
