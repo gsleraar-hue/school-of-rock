@@ -190,9 +190,9 @@
       return a;
     }
     audioBuf(i) {
-      const p = this.places[i]; if (!p || !this.ac || p.noaudio) return null;
+      const p = this.places[i]; if (!p || !this.ac || p.noaudio || !p.am) return null;
       const a = this.asset(i); if (a.buf || a.bufP) return a.buf;
-      a.bufP = fetch('audio/' + p.id + '.mp3').then(r => r.arrayBuffer()).then(b => this.ac.decodeAudioData(b)).then(b => a.buf = b).catch(() => { });
+      a.bufP = fetch(p.am[2]).then(r => r.arrayBuffer()).then(b => this.ac.decodeAudioData(b)).then(b => a.buf = b).catch(() => { });
       return null;
     }
     async prepare(progress) {
@@ -235,7 +235,7 @@
         const left = this.total - this.T; if (left < 4 && !this.ownFading) { this.ownFading = true; this.ownG.gain.setValueAtTime(this.ownG.gain.value, now); this.ownG.gain.linearRampToValueAtTime(0, now + left); }
         return;
       }
-      if (!this.opts.music) return;
+      if (!this.opts.music || this.recording) return;   // Apple-fragmenten mogen niet in een video
       // elk fragment loopt door tijdens de vlucht en vloeit over in het volgende (fade out / fade in)
       const XF = 3, T = this.T; this.srcs = this.srcs || {};
       const stops = this.segs.filter(x => x.type === 'stop');

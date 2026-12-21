@@ -131,6 +131,11 @@
   }
 
   /* ---------- plekpagina ---------- */
+  /* Fragmenten: 30 s van Apple, alleen gestreamd, met het Apple Music-icoon als link naar het nummer (voorwaarden iTunes Search API) */
+  const AM_ICON = '<svg viewBox="0 0 361 361" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M359.98,99.71c-0.02-3.62-0.06-7.24-0.16-10.86c-0.21-7.89-0.68-15.84-2.08-23.64 c-1.42-7.92-3.75-15.29-7.41-22.49c-3.6-7.07-8.3-13.53-13.91-19.14c-5.61-5.61-12.08-10.31-19.15-13.91 c-7.19-3.66-14.56-5.98-22.47-7.41c-7.8-1.4-15.76-1.87-23.65-2.08c-3.62-0.1-7.24-0.14-10.86-0.16C255.99,0,251.69,0,247.39,0 H112.61c-4.3,0-8.6,0-12.9,0.02c-3.62,0.02-7.24,0.06-10.86,0.16C80.96,0.4,73,0.86,65.2,2.27c-7.92,1.42-15.28,3.75-22.47,7.41 c-7.07,3.6-13.54,8.3-19.15,13.91c-5.61,5.61-10.31,12.07-13.91,19.14c-3.66,7.2-5.99,14.57-7.41,22.49 c-1.4,7.8-1.87,15.76-2.08,23.64c-0.1,3.62-0.14,7.24-0.16,10.86C0,104.01,0,108.31,0,112.61v134.77c0,4.3,0,8.6,0.02,12.9 c0.02,3.62,0.06,7.24,0.16,10.86c0.21,7.89,0.68,15.84,2.08,23.64c1.42,7.92,3.75,15.29,7.41,22.49 c3.6,7.07,8.3,13.53,13.91,19.14c5.61,5.61,12.08,10.31,19.15,13.91c7.19,3.66,14.56,5.98,22.47,7.41 c7.8,1.4,15.76,1.87,23.65,2.08c3.62,0.1,7.24,0.14,10.86,0.16c4.3,0.03,8.6,0.02,12.9,0.02h134.77c4.3,0,8.6,0,12.9-0.02 c3.62-0.02,7.24-0.06,10.86-0.16c7.89-0.21,15.85-0.68,23.65-2.08c7.92-1.42,15.28-3.74,22.47-7.41 c7.07-3.6,13.54-8.3,19.15-13.91c5.61-5.61,10.31-12.07,13.91-19.14c3.66-7.2,5.99-14.57,7.41-22.49 c1.4-7.8,1.87-15.76,2.08-23.64c0.1-3.62,0.14-7.24,0.16-10.86c0.03-4.3,0.02-8.6,0.02-12.9V112.61 C360,108.31,360,104.01,359.98,99.71z M263.54,234.26c0,4.56-0.04,8.7-1,13.26c-0.93,4.43-2.63,8.6-5.24,12.35 c-2.61,3.74-5.95,6.81-9.85,9.11c-3.95,2.33-8.08,3.66-12.5,4.55c-8.3,1.67-13.97,2.05-19.31,0.98c-5.14-1.03-9.5-3.4-12.99-6.6 c-5.17-4.74-8.39-11.14-9.09-17.82c-0.82-7.84,1.79-16.21,7.67-22.38c2.97-3.11,6.7-5.57,11.68-7.51 c5.21-2.02,10.96-3.23,19.8-5.01c2.33-0.47,4.66-0.94,6.99-1.41c3.06-0.62,5.69-1.4,7.81-3.99c2.13-2.61,2.17-5.78,2.17-8.92 l0-79.29c0-6.07-2.72-7.72-8.52-6.61c-4.14,0.81-93.09,18.75-93.09,18.75c-5.02,1.21-6.78,2.85-6.78,9.08l0,116.15 c0,4.56-0.24,8.7-1.19,13.26c-0.93,4.43-2.63,8.6-5.24,12.35c-2.61,3.74-5.95,6.81-9.85,9.11c-3.95,2.33-8.08,3.72-12.5,4.61 c-8.3,1.67-13.97,2.05-19.31,0.98c-5.14-1.03-9.5-3.47-12.99-6.66c-5.17-4.74-8.17-11.14-8.88-17.82 c-0.82-7.84,1.57-16.21,7.46-22.38c2.97-3.11,6.7-5.57,11.68-7.51c5.21-2.02,10.96-3.23,19.8-5.01c2.33-0.47,4.66-0.94,6.99-1.41 c3.06-0.62,5.69-1.4,7.81-3.99c2.12-2.59,2.37-5.64,2.37-8.76c0-24.6,0-133.92,0-133.92c0-1.8,0.15-3.02,0.24-3.62 c0.43-2.82,1.56-5.24,3.6-6.95c1.7-1.42,3.88-2.41,6.67-3l0.04-0.01l107-21.59c0.93-0.19,8.66-1.56,9.53-1.64 c5.78-0.5,9.03,3.3,9.03,9.46V234.26z"/></svg>';
+  const amUrl = p => p && p.am ? `https://music.apple.com/${EN ? 'gb' : 'nl'}/album/${p.am[1]}?i=${p.am[0]}` : '';
+  const amLink = (p, cls) => p && p.am ? `<a class="am ${cls || ''}" href="${amUrl(p)}" target="_blank" rel="noopener" title="${T('Luister op Apple Music')}" aria-label="${T('Luister naar')} ${esc(p.album)} ${T('op Apple Music')}">${AM_ICON}</a>` : '';
+  window.ppAm = { url: amUrl, icon: AM_ICON };
   const audio = new Audio(); audio.preload = 'none'; let audioId = null;
   audio.addEventListener('ended', () => setPlaying(false)); audio.addEventListener('playing', () => setPlaying(true)); audio.addEventListener('pause', () => setPlaying(false));
   audio.addEventListener('error', () => { if (audio.src) { setPlaying(false); toast(T('Dit fragment kan niet worden afgespeeld')); } });
@@ -148,7 +153,7 @@
     const sb = p.silBox || p.sil;
     const silBg = p.sil ? `<canvas id="silcv" class="hsil-bg" aria-hidden="true"></canvas>` : '';
     const silHtml = p.sil ? `<p class="hsil-cap kicker"><span class="dot"></span>${T('Op de hoes')}: ${esc(p.sil.label || '')}</p>` : '';
-    const hnav = (prev ? `<a class="hnav l" href="#/plek/${prev.id}" aria-label="${T('Vorige plek')}: ${esc(prev.name)}">←</a>` : '') + (next ? `<a class="hnav r" href="#/plek/${next.id}" aria-label="${T('Volgende plek')}: ${esc(next.name)}">→</a>` : '');
+    const hnav = (prev ? `<a class="hnav l" href="#/plek/${prev.id}" aria-label="${T('Vorige plek')}: ${esc(prev.name)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '') + (next ? `<a class="hnav r" href="#/plek/${next.id}" aria-label="${T('Volgende plek')}: ${esc(next.name)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '');
     const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div>${hnav}</div>`
       : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div>${hnav}</div>`;
     main.innerHTML = `<section class="page"><div class="wrap">
@@ -160,7 +165,8 @@
           <span class="kicker"><span class="dot"></span>${esc(p.city)}, ${esc(p.country)} · ${p.year}</span>
           <h1>${esc(p.name)}</h1>
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
-          <div class="row">${p.noaudio ? '' : `<button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>`}${tripBtn(p.id)}</div>
+          <div class="row">${p.noaudio ? '' : `<button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>${amLink(p)}`}${tripBtn(p.id)}</div>
+          ${p.noaudio ? '' : `<p class="am-credit">${T('Fragment met dank aan iTunes')}</p>`}
           ${STATUS[v.status] ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
           ${silHtml}
         </div>
@@ -183,8 +189,8 @@
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
     setTimeout(() => { const d = $('.duo'); if (d) d.classList.add('out'); }, 500);   // plaat schuift één keer uit de hoes en draait daarna
     if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png?v=3`; }
-    if (!p.noaudio && audio.paused && audioId !== p.id) { audio.preload = 'auto'; audio.src = `audio/${p.id}.mp3`; audioId = p.id; audio.load(); }   // fragment alvast laden
-    if ($('#prev')) $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); return; } if (audioId !== p.id) { audio.src = `audio/${p.id}.mp3`; audioId = p.id; } setPlaying(true); audio.play().catch(e => { if (e.name !== 'AbortError') { setPlaying(false); if (e.name === 'NotAllowedError') toast(T('Klik nog een keer om te luisteren')); } }); };
+    if (!p.noaudio && audio.paused && audioId !== p.id) { audio.preload = 'auto'; audio.src = p.am[2]; audioId = p.id; audio.load(); }   // fragment alvast laden
+    if ($('#prev')) $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); return; } if (audioId !== p.id) { audio.src = p.am[2]; audioId = p.id; } setPlaying(true); audio.play().catch(e => { if (e.name !== 'AbortError') { setPlaying(false); if (e.name === 'NotAllowedError') toast(T('Klik nog een keer om te luisteren')); } }); };
     const m = baseMap('mini', { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, attributionControl: true }).setView([p.lat, p.lon], 16);
     L.marker([p.lat, p.lon], { icon: pinIcon(p, true), alt: p.name }).addTo(m);
   }
@@ -249,7 +255,7 @@
   function closePlayer() { if (recBusy) return; player && player.pause(); pl.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); }
   function busy(on, text, f) { $('#plBusy').hidden = !on; if (text) $('#plBusyText').textContent = text; if (f != null) $('#plBusyBar').style.width = Math.round(f * 100) + '%'; }
   function syncPl() { if (!player) return; $('#plPlay').textContent = player.playing ? '❚❚' : '▶'; $('#plPlay').setAttribute('aria-label', player.playing ? T('Pauze') : T('Afspelen')); }
-  (function tick() { requestAnimationFrame(tick); if (!player || pl.hidden) return; if (document.activeElement !== $('#plSeek')) $('#plSeek').value = Math.round(player.T / player.total * 1000); $('#plTime').textContent = fmtT(player.T) + ' / ' + fmtT(player.total); })();
+  (function tick() { requestAnimationFrame(tick); if (!player || pl.hidden) return; if (document.activeElement !== $('#plSeek')) $('#plSeek').value = Math.round(player.T / player.total * 1000); $('#plTime').textContent = fmtT(player.T) + ' / ' + fmtT(player.total); const ci = player.currentPlace(), cp = ci >= 0 ? player.places[ci] : null, a = $('#plAm'); if (a && a.dataset.id !== (cp ? cp.id : '')) { a.dataset.id = cp ? cp.id : ''; const u = amUrl(cp); a.hidden = !u || !player.opts.music || !!player.opts.ownMusic; if (u) { a.href = u; a.setAttribute('aria-label', T('Luister naar') + ' ' + cp.album + ' ' + T('op Apple Music')); } } })();
   document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const which = b.dataset.play; if (which === 'trip') { const l = P.filter(p => trip.has(p.id)); if (l.length) openPlayer(l, T('Mijn reis')); } else openPlayer(P, T('De hele reis')); });
   $('#plClose').onclick = closePlayer;
   $('#plPlay').onclick = () => player.playing ? player.pause() : player.play();
@@ -272,7 +278,7 @@
     if (recBusy) { player.cancelRecord(); return; }
     if (!PlaatTour.Player.recFormat()) { tell(T('Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.')); return; }
     const mins = Math.ceil(player.total / 60);
-    if (!await ask(`${T('De opname duurt net zo lang als de reis: ongeveer')} ${mins} ${T(mins === 1 ? 'minuut' : 'minuten')}. ${T('Laat dit tabblad open en zichtbaar tot de opname klaar is.')}`, { ok: T('Begin opname'), danger: true })) return;
+    if (!await ask(`${T('De opname duurt net zo lang als de reis: ongeveer')} ${mins} ${T(mins === 1 ? 'minuut' : 'minuten')}. ${T('Laat dit tabblad open en zichtbaar tot de opname klaar is.')}${player.opts.ownMusic ? '' : ' ' + T('De muziekfragmenten van Apple mogen niet in een video. De opname is daarom zonder muziek, tenzij je eigen muziek kiest.')}`, { ok: T('Begin opname'), danger: true })) return;
     recBusy = true; const btn = $('#plRec'); btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Stop opname');
     $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = true);
     try {
