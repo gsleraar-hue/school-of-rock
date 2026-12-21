@@ -57,7 +57,7 @@
   }
   function pinIcon(p, on) { return L.divIcon({ className: '', html: `<div class="pp-pin${on ? ' on' : ''}" style="background-image:url(${cover(p)})"></div>`, iconSize: [44, 44], iconAnchor: [22, 55], popupAnchor: [0, -52] }); }
   function popHtml(p) {
-    return `<div class="pop"><img src="${cover(p)}" alt=""><div><span class="k">${esc(p.city)} · ${p.year}</span><h3>${esc(p.name)}</h3><p>${esc(p.artist)}, <i>${esc(p.album)}</i></p><a class="more" href="#/plek/${p.id}">${T('Lees het verhaal →')}</a></div></div>`;
+    return `<div class="pop"><img src="${cover(p)}" alt=""><div><span class="k">${esc(p.city)} · ${p.year}</span><h3>${esc(p.popName || p.name)}</h3><p>${esc(p.artist)}, <i>${esc(p.album)}</i></p><a class="more" href="#/plek/${p.id}">${T('Lees het verhaal →')}</a></div></div>`;
   }
   const card = p => `<article class="card">
       <a class="sl" href="#/plek/${p.id}" aria-label="${esc(p.name)}, ${esc(p.city)}"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}" loading="lazy"><span class="yr">${p.year}</span></a>
