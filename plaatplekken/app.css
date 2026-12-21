@@ -285,3 +285,9 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 }
 
 .sect-img{margin:28px 0 0}.sect-img img{display:block;width:100%;height:auto;filter:grayscale(1) contrast(1.05)}.sect-img figcaption{font:500 12px/1.5 var(--mono);color:var(--mute);margin-top:10px;letter-spacing:.02em}
+
+/* bevestigingsvenster */
+dialog.ask{max-width:min(440px,calc(100vw - 32px));padding:26px 26px 22px;border:0;border-radius:0;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 0 0 6px var(--acc)}
+dialog.ask::backdrop{background:rgba(0,0,0,.72)}
+dialog.ask p{margin:0 0 22px;font:700 19px/1.4 var(--sans);font-stretch:90%}
+dialog.ask .ask-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}

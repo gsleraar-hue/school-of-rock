@@ -48,6 +48,7 @@
     'Of begin met een stad:': 'Or start with a city:', 'in': 'in', 'Speel mijn reis': 'Play my trip', 'Reis leegmaken': 'Clear trip',
     'Wandelroute in Google Maps ↗': 'Walking route in Google Maps ↗', 'Op de kaart ↗': 'On the map ↗', 'uit je reis halen': 'remove from your trip',
     'Wil je alle plekken uit je reis halen?': 'Remove all places from your trip?',
+    'Leegmaken': 'Clear', 'Annuleren': 'Cancel', 'OK': 'OK',
     'Plaatplekken – waar de muziek werd gemaakt': 'Record Places – where the music was made',
     // speler
     'De hele reis': 'The whole trip', 'De reis wordt klaargezet…': 'Getting the trip ready…', 'Afspelen': 'Play',
@@ -55,6 +56,7 @@
     'Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.': 'This browser cannot record video. Use Chrome or Edge on a computer.',
     'De opname duurt net zo lang als de reis: ongeveer': 'The recording takes as long as the trip: about', 'minuut': 'minute', 'minuten': 'minutes',
     'Laat dit tabblad open en zichtbaar tot de opname klaar is. Beginnen?': 'Keep this tab open and visible until the recording is done. Start?',
+    'Laat dit tabblad open en zichtbaar tot de opname klaar is.': 'Keep this tab open and visible until the recording is done.', 'Begin opname': 'Start recording',
     'Stop opname': 'Stop recording', 'Kaart en beelden laden…': 'Loading map and images…', 'Video opgeslagen als': 'Video saved as', 'Opnemen als video': 'Record as video',
     // video
     'OP WEG NAAR · ': 'ON THE WAY TO · ', 'KIJK': 'LOOK', 'OP DE HOES': 'ON THE SLEEVE', 'EEN REIS LANGS': 'A TRIP PAST', 'PLEKKEN': 'PLACES',

@@ -19,6 +19,19 @@
   function syncToggle(b) { const on = trip.has(b.dataset.id); b.setAttribute('aria-pressed', on); b.textContent = on ? T('In mijn reis') : T('Mee op reis'); }
   const tripBtn = id => `<button type="button" class="trip-toggle" data-id="${id}" aria-pressed="false">${T('Mee op reis')}</button>`;
   document.addEventListener('click', e => { const b = e.target.closest('.trip-toggle'); if (b) { e.preventDefault(); toggleTrip(b.dataset.id); toast(trip.has(b.dataset.id) ? `${byId[b.dataset.id].name} ${T('staat in je reis')}` : `${byId[b.dataset.id].name} ${T('uit je reis gehaald')}`); } });
+  /* eigen bevestigingsvenster in plaats van de browsermelding */
+  function ask(msg, { ok = T('OK'), cancel = T('Annuleren'), danger = false } = {}) {
+    return new Promise(res => {
+      const d = document.createElement('dialog'); d.className = 'ask';
+      d.innerHTML = `<p>${esc(msg)}</p><div class="ask-btns">${cancel ? `<button type="button" class="btn btn-sm btn-ghost" value="0">${esc(cancel)}</button>` : ''}<button type="button" class="btn btn-sm ${danger ? 'btn-red' : 'btn-ink'}" value="1">${esc(ok)}</button></div>`;
+      let done = false; const finish = v => { if (done) return; done = true; if (d.open) d.close(); d.remove(); res(v); };
+      d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) finish(b.value === '1'); else if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) finish(false); } });
+      d.addEventListener('close', () => finish(false));
+      (document.fullscreenElement || document.body).appendChild(d); d.showModal();
+      (cancel ? d.querySelector('[value="0"]') : d.querySelector('[value="1"]')).focus();
+    });
+  }
+  const tell = msg => ask(msg, { cancel: null });
   let tt; function toast(msg) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2200); }
 
   /* ---------- hulpjes ---------- */
@@ -192,7 +205,7 @@
       <div class="trip-actions"><button class="btn btn-red" type="button" data-play="trip"><span class="ico-play" aria-hidden="true"></span>${T('Speel mijn reis')}</button><button class="btn btn-ghost" type="button" id="clear">${T('Reis leegmaken')}</button></div>
       <div class="trip"><div>${countries.map(c => `<section class="country"><h2>${esc(c)}</h2>${Object.keys(byC[c]).sort().map(city => { const l = routeOrder(byC[c][city]); return `<div class="city"><div class="city-head"><h3>${esc(city)}</h3>${l.length > 1 ? `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Wandelroute in Google Maps ↗')}</a>` : `<a href="${gmaps(l)}" target="_blank" rel="noopener">${T('Op de kaart ↗')}</a>`}</div>${l.map(p => `<div class="titem"><img src="${cover(p)}" alt=""><a href="#/plek/${p.id}"><b>${esc(p.name)}</b><span>${esc(p.artist)} · ${p.year}${p.visit && p.visit.status ? ' · ' + STATUS[p.visit.status].toLowerCase() : ''}</span></a><button type="button" data-del="${p.id}" aria-label="${esc(p.name)}: ${T('uit je reis halen')}">✕</button></div>`).join('')}</div>`; }).join('')}</section>`).join('')}</div>
       <div class="trip-map"><div class="map" id="tripmap"></div></div></div></div></section>`;
-    $('#clear').onclick = () => { if (confirm(T('Wil je alle plekken uit je reis halen?'))) { trip.clear(); saveTrip(); viewTrip(); } };
+    $('#clear').onclick = async () => { if (await ask(T('Wil je alle plekken uit je reis halen?'), { ok: T('Leegmaken'), danger: true })) { trip.clear(); saveTrip(); viewTrip(); } };
     $$('[data-del]').forEach(b => b.onclick = () => { trip.delete(b.dataset.del); saveTrip(); viewTrip(); });
     const m = baseMap('tripmap'), order = routeOrder(list);
     order.forEach(p => L.marker([p.lat, p.lon], { icon: pinIcon(p), alt: p.name }).bindPopup(popHtml(p)).addTo(m));
@@ -252,9 +265,9 @@
   $('#plFull').onclick = () => { const st = $('.pl-stage'); document.fullscreenElement ? document.exitFullscreen() : st.requestFullscreen && st.requestFullscreen(); };
   $('#plRec').onclick = async () => {
     if (recBusy) { player.cancelRecord(); return; }
-    if (!PlaatTour.Player.recFormat()) { alert(T('Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.')); return; }
+    if (!PlaatTour.Player.recFormat()) { tell(T('Deze browser kan geen video opnemen. Gebruik Chrome of Edge op een computer.')); return; }
     const mins = Math.ceil(player.total / 60);
-    if (!confirm(`${T('De opname duurt net zo lang als de reis: ongeveer')} ${mins} ${T(mins === 1 ? 'minuut' : 'minuten')}. ${T('Laat dit tabblad open en zichtbaar tot de opname klaar is. Beginnen?')}`)) return;
+    if (!await ask(`${T('De opname duurt net zo lang als de reis: ongeveer')} ${mins} ${T(mins === 1 ? 'minuut' : 'minuten')}. ${T('Laat dit tabblad open en zichtbaar tot de opname klaar is.')}`, { ok: T('Begin opname'), danger: true })) return;
     recBusy = true; const btn = $('#plRec'); btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Stop opname');
     $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = true);
     try {
@@ -262,12 +275,12 @@
       busy(false); const a = document.createElement('a'); a.href = URL.createObjectURL(res.blob);
       a.download = `${(window.SITE || 'Plaatplekken').toLowerCase().replace(' ', '-')}-${plTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${res.ext}`; document.body.appendChild(a); a.click(); a.remove();
       toast(`${T('Video opgeslagen als')} .${res.ext}`);
-    } catch (err) { busy(false); alert(err.message); }
+    } catch (err) { busy(false); tell(err.message); }
     recBusy = false; btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Opnemen als video');
     $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = false); player.pause();
   };
   document.addEventListener('keydown', e => {
-    if (pl.hidden || recBusy || /INPUT|SELECT/.test(e.target.tagName) && e.target.type !== 'range') return;
+    if (pl.hidden || recBusy || document.querySelector('dialog.ask[open]') || /INPUT|SELECT/.test(e.target.tagName) && e.target.type !== 'range') return;
     if (e.key === 'Escape') closePlayer();
     else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); player.playing ? player.pause() : player.play(); }
     else if (e.key === 'ArrowRight' && e.target.type !== 'range') player.jump(1);
