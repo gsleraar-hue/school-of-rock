@@ -6,6 +6,7 @@
   const P = window.PLEKKEN.slice().sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
   const byId = Object.fromEntries(P.map(p => [p.id, p]));
   const main = $('#main'), T = window.T || (s => s), EN = window.LANG === 'en';
+  const TITLE0 = document.body.dataset.plek ? document.querySelector('title').textContent : '';
   const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const ATTR = T('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers');
   const STATUS = { open: T('Open voor bezoek'), beperkt: T('Alleen met rondleiding of op bepaalde dagen'), buiten: T('Alleen van buiten te zien'), verdwenen: T('Oorspronkelijke plek verdwenen') };
@@ -176,7 +177,7 @@
       <section class="near"><h2>${T('In de buurt')}</h2><div class="grid">${near.map(({ q, d }) => card(q).replace('<p class="meta">', `<p class="meta">${fmtKm(d)} · `)).join('')}</div></section>
       <nav class="pn" aria-label="${T('Vorige en volgende plek')}">${prev ? `<a href="#/plek/${prev.id}"><small>← ${prev.year}</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a href="#/plek/${next.id}"><small>${next.year} →</small><b>${esc(next.name)}</b></a>` : ''}</nav>
     </div></section>`;
-    document.title = `${p.name}, ${p.city} · ${window.SITE || 'Plaatplekken'}`; if (p.color) document.documentElement.style.setProperty('--acc', p.color);
+    document.title = document.body.dataset.plek === p.id && TITLE0 ? TITLE0 : `${p.name}, ${p.city} · ${window.SITE || 'Plaatplekken'}`; /* losse plekpagina: SEO-titel houden */ if (p.color) document.documentElement.style.setProperty('--acc', p.color);
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
     setTimeout(() => { const d = $('.duo'); if (d) d.classList.add('out'); }, 500);   // plaat schuift één keer uit de hoes en draait daarna
@@ -218,6 +219,9 @@
     clearMaps(); audio.pause(); setPlaying(false); document.documentElement.style.removeProperty('--acc'); document.title = T('Plaatplekken – waar de muziek werd gemaakt');
     const h = location.hash.replace(/^#\/?/, ''); const [a, b] = h.split('/');
     if (h && !h.includes('/') && document.getElementById(h)) return; // ankers op de pagina
+    const pk = document.body.dataset.plek;   // losse plekpagina (plek/<id>/): die plek tonen, andere routes op de voorpagina
+    if (pk && h && !(a === 'plek' && b === pk)) { location.href = location.pathname.replace(/plek\/[^/]+\/?$/, '') + location.hash; return; }
+    if (pk && !h) { viewPlace(pk); $$('.nav a').forEach(x => x.classList.remove('on')); $$('.trip-toggle').forEach(syncToggle); return; }
     let nav = 'home';
     if (a === 'plek') { viewPlace(b); nav = ''; } else if (a === 'plekken') { viewList(); nav = 'plekken'; } else if (a === 'reis') { viewTrip(); nav = 'reis'; } else viewHome();
     $$('.nav a').forEach(x => x.classList.toggle('on', x.dataset.nav === nav));

@@ -6,7 +6,7 @@
   const auto = /^nl\b/i.test(navigator.language || 'nl') ? 'nl' : 'en';
   // Engelse ingang /recordplaces/ (zelfde bestanden via <base>); de map in het adres bepaalt de taal
   const EN_PATH = /\/recordplaces\//.test(location.pathname), NL_PATH = /\/plaatplekken\//.test(location.pathname);
-  if (NL_PATH && qs === 'en') { location.replace(location.pathname.replace(/\/plaatplekken\/.*$/, '/recordplaces/') + location.hash); }
+  if (NL_PATH && qs === 'en') { location.replace(location.pathname.replace(/\/plaatplekken\//, '/recordplaces/') + location.hash); }
   const LANG = EN_PATH ? 'en' : NL_PATH ? 'nl' : qs === 'en' || qs === 'nl' ? qs : stored === 'en' || stored === 'nl' ? stored : auto;
   if (qs) try { localStorage.setItem('pp-lang', qs); } catch (e) { }
   window.SITE_URL = /sorock\.nl$/.test(location.hostname) || NL_PATH || EN_PATH ? (LANG === 'en' ? 'sorock.nl/recordplaces' : 'sorock.nl/plaatplekken') : 'sorock.nl/plaatplekken';
@@ -67,8 +67,8 @@
   window.T = T;
 
   /* gegevens: Engelse teksten en namen invoegen */
-  const CITY = { 'Londen': 'London', 'Den Haag (Scheveningen)': 'The Hague (Scheveningen)', 'Berlijn': 'Berlin', 'Tokio': 'Tokyo', 'Keulen': 'Cologne', 'Mexico-Stad': 'Mexico City', 'Isleworth (Londen)': 'Isleworth (London)', 'Romford (Londen)': 'Romford (London)', 'Pompeï': 'Pompeii', 'Parijs': 'Paris', 'Addis Abeba': 'Addis Ababa', 'Kaapstad': 'Cape Town', 'Matala (Kreta)': 'Matala (Crete)', 'Batheaston (bij Bath)': 'Batheaston (near Bath)', 'München': 'Munich', 'Sausalito (Californië)': 'Sausalito (California)', 'San Quentin (Californië)': 'San Quentin (California)' };
-  const COUNTRY = { 'Argentinië': 'Argentina', 'Australië': 'Australia', 'Ethiopië': 'Ethiopia', 'Brazilië': 'Brazil', 'Cuba': 'Cuba', 'Duitsland': 'Germany', 'Frankrijk': 'France', 'Griekenland': 'Greece', 'Italië': 'Italy', 'Marokko': 'Morocco', 'Mexico': 'Mexico', 'IJsland': 'Iceland', 'Ierland': 'Ireland', 'Canada': 'Canada', 'Spanje': 'Spain', 'Montserrat (Brits overzees gebied)': 'Montserrat (British Overseas Territory)', 'India': 'India', 'Jamaica': 'Jamaica', 'Japan': 'Japan', 'Nederland': 'Netherlands', 'Nigeria': 'Nigeria', 'Verenigd Koninkrijk': 'United Kingdom', 'Verenigde Staten': 'United States', 'Zuid-Afrika': 'South Africa', 'Zwitserland': 'Switzerland', 'Zweden': 'Sweden', 'Polen': 'Poland' };
+  const CITY = { 'Brussel': 'Brussels', 'Genua': 'Genoa', 'Sète': 'Sète', 'Grândola (Alentejo)': 'Grândola (Alentejo)', 'Macon (Georgia)': 'Macon (Georgia)',  'Londen': 'London', 'Den Haag (Scheveningen)': 'The Hague (Scheveningen)', 'Berlijn': 'Berlin', 'Tokio': 'Tokyo', 'Keulen': 'Cologne', 'Mexico-Stad': 'Mexico City', 'Isleworth (Londen)': 'Isleworth (London)', 'Romford (Londen)': 'Romford (London)', 'Pompeï': 'Pompeii', 'Parijs': 'Paris', 'Addis Abeba': 'Addis Ababa', 'Kaapstad': 'Cape Town', 'Matala (Kreta)': 'Matala (Crete)', 'Batheaston (bij Bath)': 'Batheaston (near Bath)', 'München': 'Munich', 'Sausalito (Californië)': 'Sausalito (California)', 'San Quentin (Californië)': 'San Quentin (California)', 'West Hollywood (Californië)': 'West Hollywood (California)' };
+  const COUNTRY = { 'Argentinië': 'Argentina', 'Australië': 'Australia', 'Ethiopië': 'Ethiopia', 'Brazilië': 'Brazil', 'Cuba': 'Cuba', 'Duitsland': 'Germany', 'Frankrijk': 'France', 'Griekenland': 'Greece', 'Italië': 'Italy', 'Marokko': 'Morocco', 'Mexico': 'Mexico', 'IJsland': 'Iceland', 'Ierland': 'Ireland', 'Canada': 'Canada', 'Spanje': 'Spain', 'Montserrat (Brits overzees gebied)': 'Montserrat (British Overseas Territory)', 'India': 'India', 'Jamaica': 'Jamaica', 'Japan': 'Japan', 'Nederland': 'Netherlands', 'Nigeria': 'Nigeria', 'Verenigd Koninkrijk': 'United Kingdom', 'Verenigde Staten': 'United States', 'Zuid-Afrika': 'South Africa', 'Zwitserland': 'Switzerland', 'Zweden': 'Sweden', 'Polen': 'Poland', 'Oostenrijk': 'Austria', 'Portugal': 'Portugal', 'België': 'Belgium' };
   const KIND = { 'Plaat': 'Album', 'Liveplaat': 'Live album', 'Single': 'Single' };
   if (LANG === 'en' && window.PLEKKEN) {
     const tr = window.PLEKKEN_EN || {};
@@ -87,8 +87,9 @@
   /* vaste teksten in index.html */
   const set = (sel, txt, attr) => document.querySelectorAll(sel).forEach(el => { if (attr) el.setAttribute(attr, txt); else el.textContent = txt; });
   if (LANG === 'en') {
-    document.title = EN['Plaatplekken – waar de muziek werd gemaakt'];
-    const md = document.querySelector('meta[name=description]'); if (md) md.content = 'A trip past the places where famous records were recorded, photographed and played. With a map, stories, visiting tips and a playable trip.';
+    const plek = document.body && document.body.dataset.plek;   // losse plekpagina's hebben al een eigen Engelse titel en beschrijving
+    if (!plek) document.title = EN['Plaatplekken – waar de muziek werd gemaakt'];
+    const md = document.querySelector('meta[name=description]'); if (md && !plek) md.content = 'A trip past the places where famous records were recorded, photographed and played. With a map, stories, visiting tips and a playable trip.';
     set('.skip', 'Skip to content'); set('.logo', 'Record Places, to the front page', 'aria-label'); const lg = document.querySelector('.logo'); if (lg) lg.lastChild.textContent = 'Record Places'; set('.nav', 'Main menu', 'aria-label');
     set('.nav [data-nav=home]', 'Map'); set('.nav [data-nav=plekken]', 'All places');
     const r = document.querySelector('.nav [data-nav=reis]'); if (r) r.firstChild.textContent = 'My trip ';
@@ -110,7 +111,8 @@
     const other = LANG === 'en' ? 'nl' : 'en', a = document.createElement('a');
     a.className = 'lang'; a.href = `?lang=${other}`; a.hreflang = other; a.lang = other; a.textContent = other.toUpperCase();
     a.setAttribute('aria-label', other === 'en' ? 'English version' : 'Nederlandse versie');
-    const otherPath = EN_PATH ? location.pathname.replace(/\/recordplaces\/.*$/, /sorock\.nl$/.test(location.hostname) ? '/plaatplekken/' : '/?lang=nl') : NL_PATH ? location.pathname.replace(/\/plaatplekken\/.*$/, '/recordplaces/') : null;
+    // zelfde pagina in de andere taal (ook plek/<id>/); op de worker staat de Nederlandse versie in de root
+    const otherPath = EN_PATH ? location.pathname.replace(/\/recordplaces\//, /sorock\.nl$/.test(location.hostname) ? '/plaatplekken/' : '/') : NL_PATH ? location.pathname.replace(/\/plaatplekken\//, '/recordplaces/') : LANG === 'nl' ? '/recordplaces' + location.pathname : null;
     if (otherPath) a.href = otherPath;
     a.addEventListener('click', e => { e.preventDefault(); try { localStorage.setItem('pp-lang', other); } catch (er) { } location.href = (otherPath || location.pathname + `?lang=${other}`) + location.hash; });
     top.insertBefore(a, play);
