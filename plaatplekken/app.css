@@ -74,10 +74,10 @@ p{margin:0 0 1em}
 .stack figcaption b{display:block;font:900 28px/.95 var(--display);font-stretch:68%;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
 .rec{background:repeating-radial-gradient(circle,#0c0c0c 0 2px,#1c1c1c 2px 4px)}
 .rec::after{content:"";position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,var(--lab,var(--acc)) 9% 100%)}
-.stack .rec::after{background:radial-gradient(circle,#fff 0 8%,transparent 9%),linear-gradient(transparent 46%,rgba(255,255,255,.6) 46% 54%,transparent 54%) 50% 50%/62% 100% no-repeat,var(--lab,var(--acc))}
-.stack .rec::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 18deg,rgba(255,255,255,.34) 34deg,transparent 52deg 198deg,rgba(255,255,255,.34) 214deg,transparent 232deg)}
-.stack.out .rec::before,.stack.out .rec::after{animation:spin 1.8s linear 1.4s infinite}
-@media (prefers-reduced-motion:reduce){.stack.out .rec::before,.stack.out .rec::after{animation:none}}
+.stack .rec::after,.duo .rec::after{background:radial-gradient(circle,#fff 0 8%,transparent 9%),linear-gradient(transparent 46%,rgba(255,255,255,.6) 46% 54%,transparent 54%) 50% 50%/62% 100% no-repeat,var(--lab,var(--acc))}
+.stack .rec::before,.duo .rec::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 18deg,rgba(255,255,255,.34) 34deg,transparent 52deg 198deg,rgba(255,255,255,.34) 214deg,transparent 232deg)}
+.stack.out .rec::before,.stack.out .rec::after,.duo.out .rec::before,.duo.out .rec::after{animation:spin 1.8s linear 1.4s infinite}
+@media (prefers-reduced-motion:reduce){.stack.out .rec::before,.stack.out .rec::after,.duo.out .rec::before,.duo.out .rec::after{animation:none}}
 .playing .rec{animation:spin 1.8s linear infinite}
 
 .facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);margin-top:56px}
@@ -160,7 +160,8 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 .duo .ph{position:absolute;inset:0 0 18% 0}
 .duo .sleeve{position:absolute;left:0;bottom:0;width:46%;aspect-ratio:1}
 .duo .sleeve img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
-.duo .sleeve .rec{position:absolute;inset:4%;border-radius:50%;z-index:1;transform:translateX(42%)}
+.duo .sleeve .rec{position:absolute;inset:4%;border-radius:50%;z-index:1;transform:translateX(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.duo.out .sleeve .rec{transform:translateX(52%)}
 .place-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:64px;border-top:2px solid var(--ink);padding-top:40px}
 .story p{font-size:20px;line-height:1.7;max-width:38em}
 .story>p:first-child,.sect:first-child p:first-of-type{font-size:24px;line-height:1.5;font-weight:500}
