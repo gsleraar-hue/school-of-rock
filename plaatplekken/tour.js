@@ -162,7 +162,7 @@
         const f = makeFlight(prev, p);
         segs.push({ type: 'fly', t0: t, dur: f.dur, f, i, from: prev }); t += f.dur;
         segs.push({ type: 'stop', t0: t, dur: this.opts.stop, i }); t += this.opts.stop;
-        prev = p;
+        prev = { x: p.x, y: p.y, z: p.z + .35 };   // vlucht begint waar de stop eindigt (stop zoomt .35 in)
       });
       const back = makeFlight(prev, wv);
       segs.push({ type: 'fly', t0: t, dur: back.dur, f: back, i: -1, from: prev }); t += back.dur;
