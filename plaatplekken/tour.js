@@ -190,7 +190,7 @@
       return a;
     }
     audioBuf(i) {
-      const p = this.places[i]; if (!p || !this.ac) return null;
+      const p = this.places[i]; if (!p || !this.ac || p.noaudio) return null;
       const a = this.asset(i); if (a.buf || a.bufP) return a.buf;
       a.bufP = fetch('audio/' + p.id + '.mp3').then(r => r.arrayBuffer()).then(b => this.ac.decodeAudioData(b)).then(b => a.buf = b).catch(() => { });
       return null;
