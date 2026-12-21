@@ -15,7 +15,7 @@
   const wy = lat => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * TS; };
 
   /* ---------- tegels met eenvoudige LRU-cache ---------- */
-  const tiles = new Map(); const MAXT = 450;
+  const tiles = new Map(); const MAXT = 800;
   function getTile(z, x, y, create) {
     const n = 1 << z; x = ((x % n) + n) % n; if (y < 0 || y >= n) return null;
     const k = z + '/' + x + '/' + y; let t = tiles.get(k);
@@ -23,34 +23,44 @@
     if (!create) return null;
     const img = new Image(); img.crossOrigin = 'anonymous'; img.decoding = 'async';
     t = { img, ok: false };
-    t.p = new Promise(r => { img.onload = () => { t.ok = true; r(); }; img.onerror = () => { t.err = true; r(); }; });
+    t.p = new Promise(r => { img.onload = () => { t.ok = true; r(); if (img.decode) img.decode().catch(() => { }); }; img.onerror = () => { t.err = true; r(); }; });
     img.src = tileURL(z, x, y); tiles.set(k, t);
     if (tiles.size > MAXT) { const old = tiles.keys().next().value; tiles.delete(old); }
     return t;
   }
-  function tileLevel(z, moving) { return clamp(Math.floor(z - (moving ? .6 : 0)), 0, 19); }
-  function visibleTiles(cx, cy, z, moving) {
-    const zi = tileLevel(z, moving), s = Math.pow(2, z - zi), px = cx * (1 << zi), py = cy * (1 << zi);
+  function tileLevel(z) { return clamp(Math.floor(z), 0, 19); }
+  const flyOff = q => .6 * Math.sin(Math.PI * clamp(q, 0, 1));   // grovere tegels midden in een vlucht, zonder sprong bij vertrek of aankomst
+  function visibleTiles(cx, cy, z, moving, level) {
+    const zi = level != null ? level : tileLevel(z), s = Math.pow(2, z - zi), px = cx * (1 << zi), py = cy * (1 << zi);
     const x0 = Math.floor((px - W / 2 / s) / TS), x1 = Math.floor((px + W / 2 / s) / TS);
     const y0 = Math.floor((py - H / 2 / s) / TS), y1 = Math.floor((py + H / 2 / s) / TS);
     return { zi, s, px, py, x0, x1, y0, y1 };
   }
-  function drawMap(ctx, cx, cy, z, moving) {
-    ctx.fillStyle = '#d8d8d8'; ctx.fillRect(0, 0, W, H);
-    const v = visibleTiles(cx, cy, z, moving), size = TS * v.s;
-    for (let ty = v.y0; ty <= v.y1; ty++) for (let tx = v.x0; tx <= v.x1; tx++) {
-      const dx = (tx * TS - v.px) * v.s + W / 2, dy = (ty * TS - v.py) * v.s + H / 2;
-      const t = getTile(v.zi, tx, ty, true);
+  function drawLevel(ctx, cx, cy, z, zi, alpha) {
+    const s = Math.pow(2, z - zi), px = cx * (1 << zi), py = cy * (1 << zi), size = TS * s;
+    const x0 = Math.floor((px - W / 2 / s) / TS), x1 = Math.floor((px + W / 2 / s) / TS), y0 = Math.floor((py - H / 2 / s) / TS), y1 = Math.floor((py + H / 2 / s) / TS);
+    ctx.globalAlpha = alpha;
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const dx = (tx * TS - px) * s + W / 2, dy = (ty * TS - py) * s + H / 2;
+      const t = getTile(zi, tx, ty, alpha === 1);
       if (t && t.ok) { ctx.drawImage(t.img, dx, dy, size + .5, size + .5); continue; }
-      for (let k = 1; k <= 5 && v.zi - k >= 0; k++) {          // grovere tegel als noodoplossing
-        const p = getTile(v.zi - k, tx >> k, ty >> k, false);
+      if (alpha < 1) continue;                                   // overvloei-laag: alleen wat er al is
+      for (let k = 1; k <= 5 && zi - k >= 0; k++) {          // grovere tegel als noodoplossing
+        const p = getTile(zi - k, tx >> k, ty >> k, false);
         if (p && p.ok) { const m = 1 << k, sub = p.img.naturalWidth / m; ctx.drawImage(p.img, ((tx % m) + m) % m * sub, ((ty % m) + m) % m * sub, sub, sub, dx, dy, size + .5, size + .5); break; }
       }
     }
+    ctx.globalAlpha = 1;
+  }
+  function drawMap(ctx, cx, cy, z, off) {          // off: hoeveel grover de tegels mogen (tijdens vliegen), loopt geleidelijk op en af
+    ctx.fillStyle = '#d8d8d8'; ctx.fillRect(0, 0, W, H);
+    const L = z - (off || 0), zi = tileLevel(L), f = L - zi;
+    drawLevel(ctx, cx, cy, z, zi, 1);
+    if (zi < 19 && f > .02) drawLevel(ctx, cx, cy, z, zi + 1, ease(f));   // fijnere laag (alleen al geladen tegels) vloeit erin: geen sprong bij een ander tegelniveau
     ctx.save(); ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#c4c4c4'; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
-  function preloadView(cx, cy, z, moving, list) {
-    const v = visibleTiles(cx, cy, z, moving);
+  function preloadView(cx, cy, z, off, list) {
+    const v = visibleTiles(cx, cy, z, 0, tileLevel(z - (off || 0)));
     for (let ty = v.y0; ty <= v.y1; ty++) for (let tx = v.x0; tx <= v.x1; tx++) { const t = getTile(v.zi, tx, ty, true); if (t) list.push(t.p); }
   }
 
@@ -198,9 +208,9 @@
       const s = this.segs;
       for (let j = k; j < Math.min(s.length, k + 3); j++) {
         const g = s[j];
-        if (g.type === 'fly') for (let q = 0; q <= 1.0001; q += 1 / 18) { const v = g.f.at(q); preloadView(v.x, v.y, v.z, q > 0 && q < 1, list); }
-        else if (g.type === 'stop') { const p = this.places[g.i]; preloadView(p.x, p.y, p.z, false, list); }
-        else preloadView(g.view.x, g.view.y, g.view.z, false, list);
+        if (g.type === 'fly') for (let q = 0; q <= 1.0001; q += 1 / 18) { const v = g.f.at(q); preloadView(v.x, v.y, v.z, flyOff(q), list); }
+        else if (g.type === 'stop') { const p = this.places[g.i]; preloadView(p.x, p.y, p.z, 0, list); }
+        else preloadView(g.view.x, g.view.y, g.view.z, 0, list);
       }
       return list;
     }
@@ -277,7 +287,7 @@
       if (seg.type === 'fly') view = seg.f.at(lt / seg.dur);
       else if (seg.type === 'stop') { const p = this.places[seg.i]; view = { x: p.x, y: p.y, z: p.z + .35 * (lt / seg.dur) }; }
       else view = { x: seg.view.x, y: seg.view.y, z: seg.view.z + (seg.type === 'intro' ? -.15 + .15 * lt / seg.dur : .12 * lt / seg.dur) };
-      drawMap(ctx, view.x, view.y, view.z, seg.type === 'fly');
+      drawMap(ctx, view.x, view.y, view.z, seg.type === 'fly' ? flyOff(lt / seg.dur) : 0);
       this.drawPins(view, seg);
       if (seg.type === 'fly') this.drawFlight(seg, lt, view);
       if (seg.type === 'stop') this.drawStop(seg, lt);
