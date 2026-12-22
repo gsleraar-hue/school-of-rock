@@ -97,6 +97,8 @@
     const r = document.querySelector('.nav [data-nav=reis]'); if (r) r.firstChild.textContent = 'My trip ';
     const hb = document.querySelector('header [data-play=all]'); if (hb) hb.lastChild.textContent = 'Play the trip';
     const f = document.querySelector('.foot p'); if (f) f.innerHTML = '<strong>Record Places</strong> is a trip past places where music history was written. Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.';
+    const so = document.querySelector('.sor'); if (so) { so.href = 'https://sorock.nl/en/'; so.title = 'A School of Rock project'; so.setAttribute('aria-label', 'To School of Rock'); }
+    const sf = document.querySelector('.sor-foot'); if (sf) { sf.href = 'https://sorock.nl/en/'; sf.querySelector('span').innerHTML = 'A <strong>School of Rock</strong> project: the history of pop music in thirteen mixtapes'; }
     set('#player', 'Play the trip', 'aria-label'); set('#plClose', 'Close', 'aria-label'); set('#plTitle', 'The trip'); set('#tour', 'Trip past the places', 'aria-label');
     set('#plBusyText', 'Loading…'); set('#plCancel', 'Stop recording'); set('#plPrev', 'Previous place', 'aria-label'); set('#plPlay', 'Play', 'aria-label');
     set('#plNext', 'Next place', 'aria-label'); set('#plSeek', 'Position in the trip', 'aria-label'); set('#plFull', 'Full screen');

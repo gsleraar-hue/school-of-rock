@@ -268,11 +268,18 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 .foot{border-top:2px solid var(--ink);padding:28px 32px;color:var(--mute);font-size:14px}
 .foot p{margin:0;max-width:var(--wrap);margin:0 auto}
 .foot strong{color:var(--ink)}
+.sor-foot{display:flex;align-items:center;gap:12px;max-width:var(--wrap);margin:18px auto 0;text-decoration:none;color:var(--mute)}
+.sor-foot img{width:40px;height:40px;margin-left:-3px;opacity:.8;transition:opacity .2s}
+.sor-foot:hover{color:var(--ink2)}.sor-foot:hover img{opacity:1}
+.sor{display:block;flex:none;margin-left:-12px;opacity:.55;transition:opacity .2s}
+.sor:hover,.sor:focus-visible{opacity:1}
+.sor img{width:34px;height:34px}
 
 @media (max-width:900px){
   .stack .sleeve{right:18%}.stack figcaption{max-width:34%}
   .top{gap:12px;padding:10px 16px 0;height:auto;flex-wrap:wrap}
   .top .btn{margin-left:auto}
+  .top .sor{display:none}
   .nav{order:3;flex-basis:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:44px}
   .nav a{padding:0 12px 0 0;margin-right:12px}
   .hero .wrap,.place-hero,.place-body,.trip{grid-template-columns:1fr;gap:32px}
