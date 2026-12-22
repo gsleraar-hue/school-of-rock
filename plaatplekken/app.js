@@ -154,8 +154,8 @@
     const silBg = p.sil ? `<canvas id="silcv" class="hsil-bg" aria-hidden="true"></canvas>` : '';
     const silHtml = p.sil ? `<p class="hsil-cap kicker"><span class="dot"></span>${T('Op de hoes')}: ${esc(p.sil.label || '')}</p>` : '';
     const hnav = (prev ? `<a class="hnav l" href="#/plek/${prev.id}" aria-label="${T('Vorige plek')}: ${esc(prev.name)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '') + (next ? `<a class="hnav r" href="#/plek/${next.id}" aria-label="${T('Volgende plek')}: ${esc(next.name)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : '');
-    const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div>${hnav}</div>`
-      : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div>${hnav}</div>`;
+    const visual = p.toenNu ? `<div class="cmp-wrap"><div class="cmp" style="--x:50%"><img class="now" src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"><img class="then" src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"><span class="lab l">${T('TOEN')}</span><span class="lab r">${T('NU')}</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="${T('Schuif tussen de hoes van toen en de plek nu')}"></div></div>`
+      : `<div class="duo"><div class="ph duotone"><img src="${photo(p)}" alt="${esc(p.name)} ${T('nu')}"></div><div class="sleeve"><span class="rec" aria-hidden="true"></span><img src="${cover(p)}" alt="${T('Hoes van')} ${esc(p.album)}"></div></div>`;
     main.innerHTML = `<section class="page"><div class="wrap">
       <a class="crumb" href="#/plekken">${T('← Alle plekken')}</a>
       <div class="place-hero">
@@ -182,7 +182,7 @@
       ${lookHtml}
       <section class="near"><h2>${T('In de buurt')}</h2><div class="grid">${near.map(({ q, d }) => card(q).replace('<p class="meta">', `<p class="meta">${fmtKm(d)} · `)).join('')}</div></section>
       <nav class="pn" aria-label="${T('Vorige en volgende plek')}">${prev ? `<a href="#/plek/${prev.id}"><small>← ${prev.year}</small><b>${esc(prev.name)}</b></a>` : '<span></span>'}${next ? `<a href="#/plek/${next.id}"><small>${next.year} →</small><b>${esc(next.name)}</b></a>` : ''}</nav>
-    </div></section>`;
+    </div></section>${hnav}`;
     document.title = document.body.dataset.plek === p.id && TITLE0 ? TITLE0 : `${p.name}, ${p.city} · ${window.SITE || 'Plaatplekken'}`; /* losse plekpagina: SEO-titel houden */ if (p.color) document.documentElement.style.setProperty('--acc', p.color);
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
