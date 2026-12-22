@@ -49,7 +49,7 @@
   const gmaps = list => list.length === 1 ? `https://www.google.com/maps/search/?api=1&query=${list[0].lat},${list[0].lon}` :
     `https://www.google.com/maps/dir/?api=1&origin=${list[0].lat},${list[0].lon}&destination=${list[list.length - 1].lat},${list[list.length - 1].lon}` + (list.length > 2 ? '&waypoints=' + encodeURIComponent(list.slice(1, -1).map(p => p.lat + ',' + p.lon).join('|')) : '') + '&travelmode=walking';
   const cover = p => `covers/${p.id}.jpg`, photo = p => p.nofoto ? cover(p) : `photos/${p.id}.jpg`;
-  const decOf = y => DEC.filter(d => y >= d[0]).pop()[1];
+  const decOf = y => (DEC.filter(d => y >= d[0]).pop() || [0, ''])[1];   // vóór 1950 (Caminito 1926): geen tijdvak
   function clearMaps() { maps.forEach(m => m.remove()); maps = []; }
   function baseMap(el, opts) {
     const m = L.map(el, Object.assign({ zoomSnap: .5, worldCopyJump: true, minZoom: 2, maxZoom: 19, scrollWheelZoom: true }, opts));
@@ -89,6 +89,7 @@
     <section class="mapsec" id="kaart"><div class="wrap">
       <div class="sec-head"><div><span class="kicker">${T('De kaart')}</span><h2>${T('Zoom in tot op de stoep')}</h2></div>
         <div class="chips" role="group" aria-label="${T('Filter op tijd')}"><button class="chip" type="button" data-dec="" aria-pressed="true">${T('Alles')}</button>${DEC.map(d => `<button class="chip" type="button" data-dec="${d[1]}" aria-pressed="false">${d[1].replace('00s', '2000+').replace(/^(\d)0s$/, EN ? "the '$10s" : "jaren '$10")}</button>`).join('')}</div></div>
+      <div class="mapsearch"><div class="mq-box"><input type="search" id="mq" placeholder="${T('Zoek een plaat, artiest of plaats op de kaart')}" aria-label="${T('Zoek op de kaart')}" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mqList"><ul id="mqList" class="mq-list" role="listbox" hidden></ul></div><span class="mq-count" id="mqCount" aria-live="polite"></span></div>
       <div class="map" id="bigmap" aria-label="${T('Kaart met alle plekken')}"></div>
     </div></section>
     <section class="page" style="padding-top:40px"><div class="wrap">
@@ -105,10 +106,63 @@
     const mk = P.map(p => { const k = L.marker([p.lat, p.lon], { icon: pinIcon(p), title: p.name, alt: p.name }).bindPopup(popHtml(p)); k.p = p; return k; });
     cl.addLayers(mk); m.addLayer(cl);
     m.fitBounds(L.latLngBounds(P.map(p => [p.lat, p.lon])).pad(.08));
+    // filter: tijdvak + zoekterm (plaat, artiest, plek, stad, land), los van accenten
+    const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    mk.forEach(k => { const p = k.p; k.hay = norm([p.name, p.popName, p.artist, p.album, p.city, p.country, p.year].join(' ')); });
+    const inp = $('#mq'), ul = $('#mqList'), cnt = $('#mqCount');
+    let dec = '', words = [], act = -1, items = [], tmr;
+    const hit = k => (!dec || decOf(k.p.year) === dec) && words.every(w => k.hay.includes(w));
+    const fly = sel => { if (sel.length) m.flyToBounds(L.latLngBounds(sel.map(k => k.getLatLng())).pad(.1), { duration: .8, maxZoom: sel.length === 1 ? 16 : 12 }); };
+    function apply(move) {
+      const sel = mk.filter(hit); cl.clearLayers(); cl.addLayers(sel);
+      cnt.textContent = words.length ? (sel.length ? `${sel.length} ${sel.length === 1 ? T('plek') : T('plekken')}` : T('Niets gevonden')) : '';
+      if (move) fly(sel); return sel;
+    }
+    function focusPlace(k) {
+      clearTimeout(tmr); close(); inp.value = k.p.name; words = []; cnt.textContent = '';
+      if (dec && decOf(k.p.year) !== dec) { dec = ''; $$('.chip[data-dec]').forEach(x => x.setAttribute('aria-pressed', !x.dataset.dec)); }
+      apply(false);
+      m.flyTo(k.getLatLng(), 16, { duration: .8 });
+      m.once('moveend', () => cl.zoomToShowLayer(k, () => k.openPopup()));
+    }
+    function focusCity(c) {
+      clearTimeout(tmr); close(); inp.value = c.city; words = [norm(c.city)];
+      const sel = apply(false).filter(k => k.p.city === c.city && k.p.country === c.country); fly(sel.length ? sel : c.ks);
+    }
+    function close() { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); act = -1; }
+    function mark(i) {
+      act = i; $$('li', ul).forEach((li, j) => li.setAttribute('aria-selected', j === i));
+      if (i >= 0) { inp.setAttribute('aria-activedescendant', 'mq' + i); $('#mq' + i).scrollIntoView({ block: 'nearest' }); } else inp.removeAttribute('aria-activedescendant');
+    }
+    function suggest() {
+      if (!words.length) { close(); return; }
+      const sel = mk.filter(hit), cities = {};
+      sel.forEach(k => { const key = k.p.city + '|' + k.p.country; if (words.every(w => norm(k.p.city + ' ' + k.p.country).includes(w))) (cities[key] = cities[key] || { city: k.p.city, country: k.p.country, ks: [] }).ks.push(k); });
+      const cs = Object.values(cities).sort((a, b) => b.ks.length - a.ks.length).slice(0, 3);
+      items = [...cs.map(c => ({ c })), ...sel.slice(0, 8 - cs.length).map(k => ({ k }))];
+      ul.innerHTML = items.length ? items.map((it, i) => it.c
+        ? `<li id="mq${i}" role="option" aria-selected="false" data-i="${i}" class="mq-city"><span class="mq-pin" aria-hidden="true"></span><span><b>${esc(it.c.city)}</b><small>${esc(it.c.country)} · ${it.c.ks.length} ${it.c.ks.length === 1 ? T('plek') : T('plekken')}</small></span></li>`
+        : `<li id="mq${i}" role="option" aria-selected="false" data-i="${i}"><img src="${cover(it.k.p)}" alt=""><span><b>${esc(it.k.p.name)}</b><small>${esc(it.k.p.artist)} · <i>${esc(it.k.p.album)}</i> · ${it.k.p.year}</small></span></li>`).join('')
+        : `<li class="mq-none">${T('Niets gevonden. Probeer een andere zoekterm.')}</li>`;
+      ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); act = -1;
+    }
+    const pick = i => { const it = items[i]; if (!it) return; it.c ? focusCity(it.c) : focusPlace(it.k); };
+    inp.addEventListener('input', () => {
+      words = norm(inp.value).split(/\s+/).filter(Boolean); suggest();
+      clearTimeout(tmr); tmr = setTimeout(() => apply(true), 350);
+    });
+    inp.addEventListener('keydown', e => {
+      const n = ul.hidden ? 0 : $$('li[data-i]', ul).length;
+      if (e.key === 'ArrowDown' && n) { e.preventDefault(); mark((act + 1) % n); }
+      else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mark(act <= 0 ? n - 1 : act - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (n) pick(act >= 0 ? act : 0); }
+      else if (e.key === 'Escape') { if (!ul.hidden) close(); else if (inp.value) { inp.value = ''; words = []; apply(true); } }
+    });
+    inp.addEventListener('focus', () => words.length && suggest());
+    ul.addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+    inp.addEventListener('blur', () => setTimeout(close, 120));
     $$('.chip[data-dec]').forEach(b => b.onclick = () => {
-      $$('.chip[data-dec]').forEach(x => x.setAttribute('aria-pressed', x === b)); cl.clearLayers();
-      const sel = mk.filter(k => !b.dataset.dec || decOf(k.p.year) === b.dataset.dec); cl.addLayers(sel);
-      if (sel.length) m.flyToBounds(L.latLngBounds(sel.map(k => k.getLatLng())).pad(.1), { duration: .8, maxZoom: 12 });
+      $$('.chip[data-dec]').forEach(x => x.setAttribute('aria-pressed', x === b)); dec = b.dataset.dec; apply(true);
     });
   }
 

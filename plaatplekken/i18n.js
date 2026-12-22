@@ -28,7 +28,7 @@
     'Een zebrapad in Londen, een studio in Memphis, een besneeuwde straat in New York. Ontdek de plekken achter beroemde platen, lees wat daar gebeurde en zet je eigen reis langs de plekken in elkaar.':
       'A zebra crossing in London, a studio in Memphis, a snowy street in New York. Discover the places behind famous records, read what happened there and put together your own trip past them.',
     'Speel de hele reis': 'Play the whole trip', 'Naar de kaart': 'To the map', 'De kaart': 'The map', 'Zoom in tot op de stoep': 'Zoom in to the pavement',
-    'Filter op tijd': 'Filter by time', 'Alles': 'All', 'jaren': 'the', 'Kaart met alle plekken': 'Map of all places',
+    'Filter op tijd': 'Filter by time', 'Zoek een plaat, artiest of plaats op de kaart': 'Search the map for a record, artist or place', 'Zoek op de kaart': 'Search the map', 'Niets gevonden': 'Nothing found', 'Alles': 'All', 'jaren': 'the', 'Kaart met alle plekken': 'Map of all places',
     'Op volgorde van jaar': 'In order of year', 'Alle plekken': 'All places',
     'Kies wat je wilt zien en zet het in je reis. Die kun je afspelen en als video opslaan.': 'Pick what you want to see and add it to your trip. You can play it back and save it as a video.',
     'Bekijk alle': 'See all',
