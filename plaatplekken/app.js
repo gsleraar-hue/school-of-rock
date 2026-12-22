@@ -166,7 +166,6 @@
           <h1>${esc(p.name)}</h1>
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
           <div class="row">${p.noaudio ? '' : `<button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>${amLink(p)}`}${tripBtn(p.id)}</div>
-          ${p.noaudio ? '' : `<p class="am-credit">${T('Fragment met dank aan iTunes')}</p>`}
           ${STATUS[v.status] ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
           ${silHtml}
         </div>
@@ -255,7 +254,7 @@
   function closePlayer() { if (recBusy) return; player && player.pause(); pl.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); }
   function busy(on, text, f) { $('#plBusy').hidden = !on; if (text) $('#plBusyText').textContent = text; if (f != null) $('#plBusyBar').style.width = Math.round(f * 100) + '%'; }
   function syncPl() { if (!player) return; $('#plPlay').textContent = player.playing ? '❚❚' : '▶'; $('#plPlay').setAttribute('aria-label', player.playing ? T('Pauze') : T('Afspelen')); }
-  (function tick() { requestAnimationFrame(tick); if (!player || pl.hidden) return; if (document.activeElement !== $('#plSeek')) $('#plSeek').value = Math.round(player.T / player.total * 1000); $('#plTime').textContent = fmtT(player.T) + ' / ' + fmtT(player.total); const ci = player.currentPlace(), cp = ci >= 0 ? player.places[ci] : null, a = $('#plAm'); if (a && a.dataset.id !== (cp ? cp.id : '')) { a.dataset.id = cp ? cp.id : ''; const u = amUrl(cp); a.hidden = !u || !player.opts.music || !!player.opts.ownMusic; $('#plAmc').hidden = a.hidden; if (u) { a.href = u; a.setAttribute('aria-label', T('Luister naar') + ' ' + cp.album + ' ' + T('op Apple Music')); } } })();
+  (function tick() { requestAnimationFrame(tick); if (!player || pl.hidden) return; if (document.activeElement !== $('#plSeek')) $('#plSeek').value = Math.round(player.T / player.total * 1000); $('#plTime').textContent = fmtT(player.T) + ' / ' + fmtT(player.total); const ci = player.currentPlace(), cp = ci >= 0 ? player.places[ci] : null, a = $('#plAm'); if (a && a.dataset.id !== (cp ? cp.id : '')) { a.dataset.id = cp ? cp.id : ''; const u = amUrl(cp); a.hidden = !u || !player.opts.music || !!player.opts.ownMusic; if (u) { a.href = u; a.setAttribute('aria-label', T('Luister naar') + ' ' + cp.album + ' ' + T('op Apple Music')); } } })();
   document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const which = b.dataset.play; if (which === 'trip') { const l = P.filter(p => trip.has(p.id)); if (l.length) openPlayer(l, T('Mijn reis')); } else openPlayer(P, T('De hele reis')); });
   $('#plClose').onclick = closePlayer;
   $('#plPlay').onclick = () => player.playing ? player.pause() : player.play();

@@ -18,7 +18,7 @@
     '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers': '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     'Open voor bezoek': 'Open to visitors', 'Alleen met rondleiding of op bepaalde dagen': 'Only on a tour or on certain days',
     'Alleen van buiten te zien': 'Only visible from outside', 'Oorspronkelijke plek verdwenen': 'Original site has gone',
-    'Luister op Apple Music': 'Listen on Apple Music', 'Luister naar': 'Listen to', 'op Apple Music': 'on Apple Music', 'Fragment met dank aan iTunes': 'Preview provided courtesy of iTunes',
+    'Luister op Apple Music': 'Listen on Apple Music', 'Luister naar': 'Listen to', 'op Apple Music': 'on Apple Music',
     'De muziekfragmenten van Apple mogen niet in een video. De opname is daarom zonder muziek, tenzij je eigen muziek kiest.': 'Apple’s music previews may not be used in a video, so the recording has no music unless you choose your own.',
     'In mijn reis': 'In my trip', 'Mee op reis': 'Add to trip', 'staat in je reis': 'is in your trip', 'uit je reis gehaald': 'removed from your trip',
     'Lees het verhaal →': 'Read the story →', 'Hoes van': 'Sleeve of', 'nu': 'today',

@@ -302,5 +302,4 @@ dialog.ask .ask-btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wr
 
 /* Apple Music-link bij het fragment (officieel icoon, niet aanpassen) */
 .am{display:inline-block;line-height:0;color:var(--ink);flex:none}.am[hidden]{display:none}.am svg{width:30px;height:30px;fill:currentColor;display:block}.am:hover{opacity:.85}
-.am-credit{margin:6px 0 0;font:500 11px/1.3 var(--mono,monospace);color:var(--mute);letter-spacing:.02em}
-.pl-amc{margin:0;align-self:center}.am-credit[hidden]{display:none}
+
