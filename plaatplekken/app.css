@@ -276,7 +276,10 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 .pl-opts select{background:#000;color:var(--ink);border:1.5px solid #555;border-radius:0;padding:7px 8px;font:500 12px var(--mono)}
 .pl-opts .grow{flex:1}
 .pl-opts .btn-ghost{color:var(--ink)}
+.pl-opts .btn-ghost:hover{color:var(--bg)}
 .pl-opts .btn-red{background:#e1251b;color:#fff}
+.pl-opts .btn-red:hover{background:var(--ink);color:var(--bg)}
+.pl-opts .btn-red:hover .rec-dot{background:#e1251b}
 .rec-dot{width:10px;height:10px;border-radius:50%;background:#fff}
 .pl-note{font-size:13px;opacity:.6;margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;font:700 13px/1 var(--sans);font-stretch:85%;text-transform:uppercase;letter-spacing:.05em;z-index:6000;box-shadow:6px 6px 0 var(--blue)}
