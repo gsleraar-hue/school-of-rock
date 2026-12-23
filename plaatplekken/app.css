@@ -195,7 +195,7 @@ select.chip{padding-right:28px;appearance:none;background:var(--bg) url("data:im
 .looks{margin-top:96px}
 .ph-text{position:relative;isolation:isolate}
 .ph-text>*{position:relative;z-index:1}
-.ph-text>.hsil-bg{position:absolute;z-index:0;right:-4%;top:50%;transform:translateY(-50%);width:108%;height:118%;object-fit:contain;object-position:right center;opacity:.32;pointer-events:none}
+.ph-text>.hsil-bg{position:absolute;z-index:0;right:-4%;top:50%;transform:translateY(-50%);width:108%;height:118%;object-fit:contain;object-position:right center;opacity:.5;pointer-events:none}
 .hsil-cap{display:flex;gap:8px;align-items:center;margin:22px 0 0}
 .look-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start}
 .look-photo{position:relative;margin:0}
