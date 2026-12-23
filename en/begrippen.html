@@ -129,7 +129,7 @@
 <div class="term" data-k="vocoder"><dt>Vocoder</dt><dd>Device that puts the timbre of a voice onto a synthesizer</dd><a class="src" href="mixtape/08.html">Mixtape 8</a></div>
 <div class="term" data-k="wall of sound"><dt>Wall of Sound</dt><dd>Production style of Phil Spector, with doubled instruments and reverb</dd><a class="src" href="mixtape/12.html">Mixtape 12</a></div>
 <div class="term" data-k="youth culture"><dt>Youth culture</dt><dd>A group of young people with their own clothing, language, behaviour and music</dd><a class="src" href="mixtape/02.html">Mixtape 2</a></div></dl>
-</main><footer class="sitefoot"><div class="wrap"><p>School of Rock · The history of popular music in mixtapes · Jan-Wolter Smit · ArtEZ University of the Arts</p><p><a href="../pdf/school-of-rock-reader.pdf">Download the reader (pdf, Dutch)</a></p></div></footer><script>
+</main><footer class="sitefoot"><div class="wrap"><p>School of Rock · The history of popular music in mixtapes · Jan-Wolter Smit · ArtEZ University of the Arts</p><p><a href="../pdf/school-of-rock-reader.pdf">Download the reader (pdf, Dutch)</a> · <a href="https://www.youtube.com/@sorocknl" target="_blank" rel="noopener">YouTube channel</a> · <a href="https://open.spotify.com/user/janwsmit" target="_blank" rel="noopener">Playlists on Spotify</a></p></div></footer><script>
   const q = document.getElementById('q'), items = [...document.querySelectorAll('.term')], c = document.getElementById('count');
   const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   function f() { const v = strip(q.value.trim()); let k = 0; items.forEach(i => { const hit = !v || strip(i.innerText).includes(v); i.hidden = !hit; if (hit) k++; }); c.textContent = k + (k === 1 ? ' term' : ' terms'); }
