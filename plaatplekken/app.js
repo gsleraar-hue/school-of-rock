@@ -3,6 +3,10 @@
   'use strict';
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // lange woorden in koppen: afbreekpunt (Chrome breekt woorden met hoofdletter niet zelf af)
+  const SHY = { 'Montelbaanstoren': 'Montelbaans&shy;toren' };
+  const shy = t => t.replace(/[A-Za-zÀ-ÿ]{14,}/g, w => SHY[w] || w);
   const P = window.PLEKKEN.slice().sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
   const byId = Object.fromEntries(P.map(p => [p.id, p]));
   const main = $('#main'), T = window.T || (s => s), EN = window.LANG === 'en';
@@ -217,7 +221,7 @@
         <div class="ph-text">
           ${silBg}
           <span class="kicker"><span class="dot"></span>${esc(p.city)}, ${esc(p.country)} · ${p.year}</span>
-          <h1>${esc(p.name)}</h1>
+          <h1>${shy(esc(p.name))}</h1>
           <p class="art"><b>${esc(p.artist)}</b><br><i>${esc(p.album)}</i>${p.kind ? ' · ' + esc(p.kind.toLowerCase()) : ''}</p>
           <div class="row">${p.noaudio ? '' : `<button class="btn btn-ink" type="button" id="prev"><span class="ico-play" aria-hidden="true"></span> ${T('Luister naar een stukje')}</button>${amLink(p)}`}${tripBtn(p.id)}</div>
           ${STATUS[v.status] ? `<p style="margin-top:18px"><span class="status ${v.status}">${STATUS[v.status]}</span></p>` : ''}
@@ -241,7 +245,7 @@
     const r = $('.cmp input'); if (r) r.addEventListener('input', () => $('.cmp').style.setProperty('--x', r.value + '%'));
     $$('.hot,.look-list li').forEach(el => { const on = v => $$(`[data-k="${el.dataset.k}"]`).forEach(x => x.classList.toggle('on', v)); el.addEventListener('mouseenter', () => on(true)); el.addEventListener('mouseleave', () => on(false)); el.addEventListener('focus', () => on(true)); el.addEventListener('blur', () => on(false)); });
     setTimeout(() => { const d = $('.duo'); if (d) d.classList.add('out'); }, 500);   // plaat schuift één keer uit de hoes en draait daarna
-    if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png?v=3`; }
+    if (p.sil) { const im = new Image(); im.onload = () => { const t = PlaatTour.tint(im, p.color || '#0a47ff'), c = $('#silcv'); if (!c) return; c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); }; im.src = `sil/${p.id}.png?v=4`; }
     if (!p.noaudio && audio.paused && audioId !== p.id) { audio.preload = 'auto'; audio.src = p.am[2]; audioId = p.id; audio.load(); }   // fragment alvast laden
     if ($('#prev')) $('#prev').onclick = () => { if (audioId === p.id && !audio.paused) { audio.pause(); return; } if (audioId !== p.id) { audio.src = p.am[2]; audioId = p.id; } setPlaying(true); audio.play().catch(e => { if (e.name !== 'AbortError') { setPlaying(false); if (e.name === 'NotAllowedError') toast(T('Klik nog een keer om te luisteren')); } }); };
     const m = baseMap('mini', { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, attributionControl: true }).setView([p.lat, p.lon], 16);
