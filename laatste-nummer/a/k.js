@@ -1,0 +1,7 @@
+(function(){var e=document.getElementById('kaart');if(!e||!window.L)return;var m=L.map(e,{scrollWheelZoom:false,worldCopyJump:true});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+var P=JSON.parse(document.getElementById('punten').textContent),laag=L.layerGroup().addTo(m);
+function teken(){laag.clearLayers();var G=[];P.forEach(function(p){var q=m.project([p.y,p.x]),g=G.find(function(g){return g.q.distanceTo(q)<34});g?g.p.push(p):G.push({q:q,p:[p]})});
+G.forEach(function(g){var n=g.p.length,s=n>1?34:20,y=0,x=0;g.p.forEach(function(p){y+=p.y/n;x+=p.x/n});var d=document.createElement('div');g.p.forEach(function(p){var a=document.createElement('a');a.href=p.u;a.textContent=p.n;d.appendChild(a)});
+L.marker([y,x],{title:g.p.map(function(p){return p.n}).join(', '),alt:g.p.map(function(p){return p.n}).join(', '),icon:L.divIcon({className:'',html:'<div class="pin" style="width:'+s+'px;height:'+s+'px">'+(n>1?n:'')+'</div>',iconSize:[s,s]})}).bindPopup(d,{maxHeight:260}).addTo(laag)})}
+m.on('zoomend',teken);m.fitBounds(P.map(function(p){return[p.y,p.x]}),{padding:[24,24]});teken()})();
