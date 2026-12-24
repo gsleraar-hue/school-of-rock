@@ -450,7 +450,7 @@
       this.label(intro ? `${(window.T || (s => s))('EEN REIS LANGS')} ${n} ${(window.T || (s => s))('PLEKKEN')} · ${Math.min(...yrs)}–${Math.max(...yrs)}` : (window.T || (s => s))('EINDE VAN DE REIS'), x, 330, 30, FG, 6);
       let ts = 300; this.display(ts); const room = W - 330 - 190 - 70 - x; while (ctx.measureText((window.SITE || 'Plaatplekken').toUpperCase()).width > room && ts > 120) { ts -= 6; this.display(ts); } ctx.fillStyle = FG; ctx.fillText((window.SITE || 'Plaatplekken').toUpperCase(), x - 8, 600);
       ctx.fontStretch = 'normal'; ctx.font = '400 50px Archivo'; ctx.fillStyle = 'rgba(243,241,236,.85)';
-      { const t = window.T || (s => s); if (intro) ctx.fillText(t('Waar de muziekgeschiedenis werd gemaakt'), x, 700); else { ctx.fillText(t('Alle plekken, verhalen en bezoektips op ').trim(), x, 700); ctx.font = '700 50px Archivo'; ctx.fillStyle = FG; ctx.fillText(this.opts.url, x, 768); } }
+      { const t = s => intro && this.opts.subtitle || (window.T || (q => q))(s); if (intro) ctx.fillText(t('Waar de muziekgeschiedenis werd gemaakt'), x, 700); else { ctx.fillText(t('Alle plekken, verhalen en bezoektips op ').trim(), x, 700); ctx.font = '700 50px Archivo'; ctx.fillStyle = FG; ctx.fillText(this.opts.url, x, 768); } }
       drawVinyl(ctx, W - 330, 560, 190, performance.now() / 700, BLUE);
       ctx.restore();
     }

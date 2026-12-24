@@ -52,6 +52,16 @@
     'Wil je alle plekken uit je reis halen?': 'Remove all places from your trip?',
     'Leegmaken': 'Clear', 'Annuleren': 'Cancel', 'OK': 'OK',
     'Plaatplekken – waar de muziek werd gemaakt': 'Record Places – where the music was made',
+    // verras me
+    'Verras me': 'Surprise me', 'Geen idee waar je wilt beginnen? Dan kiezen wij een reis van acht plekken.': 'No idea where to start? We will pick a trip of eight places for you.',
+    'Londen': 'London', 'Verenigd Koninkrijk': 'United Kingdom', 'Nederland': 'The Netherlands', 'Platenhoezen': 'Album covers', 'Studio\'s': 'Studios', 'Vreemde plekken': 'Strange places',
+    'Het zuiden van Amerika': 'The American South', 'Californië': 'California', 'Duitsland': 'Germany', 'Kriskras over de wereld': 'All over the world',
+    'Op reis met Pink Floyd': 'On the road with Pink Floyd', 'Op reis met The Beatles': 'On the road with The Beatles', 'Waar Londen muziekgeschiedenis schreef': 'Where London made music history',
+    'Waar de Britse muziekgeschiedenis werd gemaakt': 'Where British music history was made', 'Waar Nederland muziekgeschiedenis schreef': 'Where the Netherlands made music history',
+    'Waar de hoesfoto\'s zijn gemaakt': 'Where the album covers were shot', 'De studio\'s waar de platen zijn gemaakt': 'The studios where the records were made',
+    'Muziek van plekken die nooit een studio waren': 'Music from places that were never a studio', 'Een roadtrip van Memphis naar New Orleans': 'A road trip from Memphis to New Orleans',
+    'Een roadtrip van Folsom Prison naar San Diego': 'A road trip from Folsom Prison to San Diego', 'Een roadtrip van Hamburg naar Berlijn': 'A road trip from Hamburg to Berlin',
+    'Waar New York muziekgeschiedenis schreef': 'Where New York made music history', 'Elke plek in een ander land': 'Every place in a different country',
     // speler
     'De hele reis': 'The whole trip', 'De reis wordt klaargezet…': 'Getting the trip ready…', 'Afspelen': 'Play',
     'Je eigen muziek klinkt onder de hele reis': 'Your own music now plays under the whole trip', 'Dit geluidsbestand kan niet worden gelezen': 'This audio file cannot be read', 'Eigen: ': 'Own: ',
@@ -101,7 +111,7 @@
     const sf = document.querySelector('.sor-foot'); if (sf) { sf.href = 'https://sorock.nl/en/'; sf.querySelector('span').innerHTML = 'A <strong>School of Rock</strong> project: the history of pop music in thirteen mixtapes'; }
     set('#player', 'Play the trip', 'aria-label'); set('#plClose', 'Close', 'aria-label'); set('#plTitle', 'The trip'); set('#tour', 'Trip past the places', 'aria-label');
     set('#plBusyText', 'Loading…'); set('#plCancel', 'Stop recording'); set('#plPrev', 'Previous place', 'aria-label'); set('#plPlay', 'Play', 'aria-label');
-    set('#plNext', 'Next place', 'aria-label'); set('#plSeek', 'Position in the trip', 'aria-label'); set('#plFull', 'Full screen');
+    set('#plNext', 'Next place', 'aria-label'); set('#plSeek', 'Position in the trip', 'aria-label'); set('#plFull', 'Full screen'); set('#plAgain', 'Another surprise');
     const lab = (id, t) => { const s = document.getElementById(id); if (s && s.parentNode.firstChild.nodeType === 3) s.parentNode.firstChild.textContent = t + ' '; };
     lab('plStop', 'Per place'); lab('plOrder', 'Order'); lab('plMusic', 'Music');
     const o = (id, v, t) => { const x = document.querySelector(`#${id} option[value="${v}"]`); if (x) x.textContent = t; };

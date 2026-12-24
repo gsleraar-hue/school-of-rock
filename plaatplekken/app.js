@@ -81,7 +81,7 @@
         <span class="kicker"><span class="dot"></span>${P.length} ${T('plekken')} · ${Math.min(...yrs)} ${T('tot')} ${Math.max(...yrs)}</span>
         <h1>${T('Waar de muziek werd <em>gemaakt</em>')}</h1>
         <p class="lead">${T('Een zebrapad in Londen, een studio in Memphis, een besneeuwde straat in New York. Ontdek de plekken achter beroemde platen, lees wat daar gebeurde en zet je eigen reis langs de plekken in elkaar.')}</p>
-        <div class="actions"><button class="btn btn-red" type="button" data-play="all"><span class="ico-play" aria-hidden="true"></span>${T('Speel de hele reis')}</button><a class="btn btn-ghost" href="#kaart">${T('Naar de kaart')}</a></div>
+        <div class="actions"><button class="btn btn-red" type="button" data-play="all"><span class="ico-play" aria-hidden="true"></span>${T('Speel de hele reis')}</button><button class="btn btn-ghost" type="button" data-play="verras">${T('Verras me')}</button><a class="btn btn-ghost" href="#kaart">${T('Naar de kaart')}</a></div>
         <div class="facts"><div><b>${P.length}</b>${T('plekken')}</div><div><b>${cities.size}</b>${T('steden')}</div><div><b>${countries.size}</b>${T('landen')}</div><div><b>${Math.max(...yrs) - Math.min(...yrs)}</b>${T('jaar muziek')}</div></div>
       </div>
       <figure class="stack" id="stack">
@@ -260,6 +260,7 @@
       const cities = Object.entries(P.reduce((a, p) => (a[p.city] = (a[p.city] || 0) + 1, a), {})).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
       main.innerHTML = `<section class="page"><div class="wrap"><span class="kicker">${T('Mijn reis')}</span><h1>${T('Stel je reis samen')}</h1>
         <div class="trip-empty"><h2>${T('Je reis is nog leeg')}</h2><p>${T('Klik bij een plek op <b>Mee op reis</b>. Hier zie je daarna alles per land en stad, met een wandelroute in Google Maps. Je kunt je reis ook afspelen en als video opslaan.')}</p>
+        <p>${T('Geen idee waar je wilt beginnen? Dan kiezen wij een reis van acht plekken.')}</p><p><button class="btn btn-red" type="button" data-play="verras"><span class="ico-play" aria-hidden="true"></span>${T('Verras me')}</button></p>
         <p>${T('Of begin met een stad:')}</p><div class="quick">${cities.map(([c, n]) => `<button class="chip" type="button" data-city="${esc(c)}">${esc(c)} (${n})</button>`).join('')}<button class="chip" type="button" data-city="*">${T('Bekijk alle')} ${P.length} ${T('plekken')}</button></div></div></div></section>`;
       $$('[data-city]').forEach(b => b.onclick = () => { P.filter(p => b.dataset.city === '*' || p.city === b.dataset.city).forEach(p => trip.add(p.id)); saveTrip(); viewTrip(); });
       return;
@@ -293,27 +294,65 @@
   }
   window.addEventListener('hashchange', e => { if (/#kaart$/.test(location.hash)) { const k = $('#kaart'); if (k) { k.scrollIntoView(); return; } location.hash = '#/'; return; } route(); });
 
+  /* ---------- verras me: een van deze reizen, met steeds acht andere plekken ----------
+     De reizen van de video's (REIZEN in tools/render_reis.py) plus Nederland en de wereld.
+     ids + vast: de volgorde van de lijst is de route; begin- en eindpunt blijven er dan in. */
+  const VERRAS_N = 8, VERRAS = [
+    { naam: 'Pink Floyd', sub: 'Op reis met Pink Floyd', kies: p => /Pink Floyd/.test(p.artist), order: 'jaar' },
+    { naam: 'The Beatles', sub: 'Op reis met The Beatles', kies: p => /Beatles/.test(p.artist), order: 'jaar' },
+    { naam: 'Londen', sub: 'Waar Londen muziekgeschiedenis schreef', kies: p => /Londen|London/.test(p.city), order: 'route' },
+    { naam: 'Verenigd Koninkrijk', sub: 'Waar de Britse muziekgeschiedenis werd gemaakt', kies: p => /^(Verenigd Koninkrijk|United Kingdom)$/.test(p.country), order: 'route' },
+    { naam: 'Nederland', sub: 'Waar Nederland muziekgeschiedenis schreef', kies: p => /^(Nederland|Netherlands)$/.test(p.country), order: 'route' },
+    { naam: 'Platenhoezen', sub: 'Waar de hoesfoto\'s zijn gemaakt', order: 'jaar', ids: 'jones-street san-diego-zoo abbey-road morrison-hotel mapledurham-watermill temple-normanton ziggy-heddon kromme-waal osterley-park pretzel-logic st-marks-place wish-you-were-here jaegerpassage beverly-hills-hotel battersea stables-market-clash off-the-wall-beverly ontario-legislature skansen-abba moydrum-castle zabriskie-point midnight-oil-house saunton-sands romford-stadium berwick-street yield-highway-200 heysham-graves charles-de-gaulle-2f petrova-gora jardin-du-luxembourg' },
+    { naam: 'Studio\'s', sub: 'De studio\'s waar de platen zijn gemaakt', order: 'jaar', ids: 'sun-studio chess-records abbey-road-studio-2 van-gelder-studio stax sunset-sound fame-studios olympic-studios trident-studios hitsville-usa muscle-shoals-sound am-studios royal-studios the-manor rca-studio-b electric-lady rockfield-studios hansa-studios record-plant-sausalito kling-klang polar-studios air-montserrat paisley-park' },
+    { naam: 'Vreemde plekken', sub: 'Muziek van plekken die nooit een studio waren', order: 'jaar', ids: 'gunter-hotel folsom-prison big-pink san-quentin cook-county-jail grand-hotel-territet villa-nellcote chateau-herouville hilton-addis graceland-jungle-room kasteel-houska holy-trinity-toronto astoria sundlaugin gizeh-grateful-dead eype-church pompeii' },
+    { naam: 'Het zuiden van Amerika', sub: 'Een roadtrip van Memphis naar New Orleans', order: 'route', vast: true, ids: 'sun-studio ardent-studios stax royal-studios graceland-jungle-room flagg-grove-school ryman-auditorium rca-studio-b fame-studios muscle-shoals-sound rose-hill-cemetery jm-studio' },
+    { naam: 'Californië', sub: 'Een roadtrip van Folsom Prison naar San Diego', order: 'route', vast: true, ids: 'folsom-prison dock-of-the-bay record-plant-sausalito haight-ashbury fillmore-west candlestick-park cow-palace monterey-pop mono-lake zabriskie-point figure-8-muur capitol-tower pantages-theatre am-studios hollywood-bowl franklin-canyon whisky-a-go-go palm-avenue troubadour beverly-hills-hotel paradise-cove-surfin-safari morrison-hotel wattstax new-temple-amazing-grace san-diego-zoo' },
+    { naam: 'Duitsland', sub: 'Een roadtrip van Hamburg naar Berlijn', order: 'route', vast: true, ids: 'jaegerpassage grugahalle-rockpalast bochum kling-klang oper-koeln loreley musicland-arabellahaus hansa-studios potsdamer-platz-wall bahnhof-zoo bosebrucke' },
+    { naam: 'New York', sub: 'Waar New York muziekgeschiedenis schreef', order: 'route', ids: 'town-hall-nina-simone carnegie-hall village-vanguard apollo-theater jones-street queensboro-bridge fillmore-east madison-square-garden chelsea-hotel pretzel-logic st-marks-place electric-lady cbgb central-park blue-sky-mining queensbridge-nas ed-sullivan-theater shea-stadium' },
+    { naam: 'Kriskras over de wereld', sub: 'Elke plek in een ander land', kies: () => true, order: 'route', landen: true },
+  ];
+  let verrasEerder = [];
+  const schud = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  function verrasPlekken(r) {
+    const alle = r.ids ? r.ids.split(' ').map(id => byId[id]).filter(Boolean) : P.filter(r.kies);
+    let pool = schud(alle);
+    if (r.landen) { const had = new Set(); pool = pool.filter(p => !had.has(p.country) && had.add(p.country)); }
+    if (r.vast) { const a = alle[0], z = alle[alle.length - 1]; pool = [a, z, ...pool.filter(p => p !== a && p !== z)]; }
+    const mee = new Set(pool.slice(0, VERRAS_N));
+    return alle.filter(p => mee.has(p));
+  }
+  function verrasMe() {
+    const r = schud(VERRAS.filter(x => !verrasEerder.includes(x)))[0];
+    verrasEerder = [r, ...verrasEerder].slice(0, 5);   // de laatste vijf reizen niet meteen opnieuw
+    openPlayer(verrasPlekken(r), `${T('Verras me')}: ${T(r.naam)}`, r);
+  }
+
   /* ---------- speler ---------- */
-  const pl = $('#player'); let player = null, plList = [], plTitle = '', recBusy = false;
+  const pl = $('#player'); let player = null, plList = [], plTitle = '', recBusy = false, plReis = null, plEigenOrder = '', plBeurt = 0;
   const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  function ordered() { return $('#plOrder').value === 'route' ? routeOrder(plList) : plList.slice().sort((a, b) => a.year - b.year); }
-  function openPlayer(list, title) {
+  function ordered() { return $('#plOrder').value === 'route' ? (plReis && plReis.vast ? plList.slice() : routeOrder(plList)) : plList.slice().sort((a, b) => a.year - b.year); }
+  function openPlayer(list, title, reis = null) {
+    if (recBusy) return;
+    // een verrassing heeft een eigen volgorde; daarna geldt weer wat de bezoeker zelf had gekozen
+    if (reis) { if (!plReis) plEigenOrder = $('#plOrder').value; $('#plOrder').value = reis.order; } else if (plReis) $('#plOrder').value = plEigenOrder;
+    plReis = reis; $('#plAgain').hidden = !reis; const subtitle = reis ? T(reis.sub) : '', beurt = ++plBeurt;
     plList = list; plTitle = title; $('#plTitle').textContent = title;
     pl.hidden = false; document.body.style.overflow = 'hidden'; audio.pause(); setPlaying(false);
     const cv = $('#tour');
     if (!player) {
-      player = new PlaatTour.Player(cv, ordered(), { stop: +$('#plStop').value, url: window.SITE_URL || 'sorock.nl/plaatplekken' });
+      player = new PlaatTour.Player(cv, ordered(), { stop: +$('#plStop').value, url: window.SITE_URL || 'sorock.nl/plaatplekken', subtitle });
       player.onstate = syncPl; window.ppPlayer = player;
-    } else { player.pause(); player.setPlaces(ordered()); player.seek(0); }
+    } else { player.pause(); player.opts.subtitle = subtitle; player.setPlaces(ordered()); player.seek(0); }
     syncPl(); $('#plPlay').focus();
     busy(true, T('De reis wordt klaargezet…'), 0);
-    player.prepare(f => busy(true, T('De reis wordt klaargezet…'), f)).then(() => { busy(false); player.play(); });
+    player.prepare(f => { if (beurt === plBeurt) busy(true, T('De reis wordt klaargezet…'), f); }).then(() => { if (beurt !== plBeurt || pl.hidden) return; busy(false); player.play(); });
   }
   function closePlayer() { if (recBusy) return; player && player.pause(); pl.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); }
   function busy(on, text, f) { $('#plBusy').hidden = !on; if (text) $('#plBusyText').textContent = text; if (f != null) $('#plBusyBar').style.width = Math.round(f * 100) + '%'; }
   function syncPl() { if (!player) return; $('#plPlay').textContent = player.playing ? '❚❚' : '▶'; $('#plPlay').setAttribute('aria-label', player.playing ? T('Pauze') : T('Afspelen')); }
   (function tick() { requestAnimationFrame(tick); if (!player || pl.hidden) return; if (document.activeElement !== $('#plSeek')) $('#plSeek').value = Math.round(player.T / player.total * 1000); $('#plTime').textContent = fmtT(player.T) + ' / ' + fmtT(player.total); const ci = player.currentPlace(), cp = ci >= 0 ? player.places[ci] : null, a = $('#plAm'); if (a && a.dataset.id !== (cp ? cp.id : '')) { a.dataset.id = cp ? cp.id : ''; const u = amUrl(cp); a.hidden = !u || !player.opts.music || !!player.opts.ownMusic; if (u) { a.href = u; a.setAttribute('aria-label', T('Luister naar') + ' ' + cp.album + ' ' + T('op Apple Music')); } } })();
-  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const which = b.dataset.play; if (which === 'trip') { const l = P.filter(p => trip.has(p.id)); if (l.length) openPlayer(l, T('Mijn reis')); } else openPlayer(P, T('De hele reis')); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const which = b.dataset.play; if (which === 'trip') { const l = P.filter(p => trip.has(p.id)); if (l.length) openPlayer(l, T('Mijn reis')); } else if (which === 'verras') verrasMe(); else openPlayer(P, T('De hele reis')); });
   $('#plClose').onclick = closePlayer;
   $('#plPlay').onclick = () => player.playing ? player.pause() : player.play();
   $('#plPrev').onclick = () => player.jump(-1); $('#plNext').onclick = () => player.jump(1);
@@ -337,7 +376,7 @@
     const mins = Math.ceil(player.total / 60);
     if (!await ask(`${T('De opname duurt net zo lang als de reis: ongeveer')} ${mins} ${T(mins === 1 ? 'minuut' : 'minuten')}. ${T('Laat dit tabblad open en zichtbaar tot de opname klaar is.')}${player.opts.ownMusic ? '' : ' ' + T('De muziekfragmenten van Apple mogen niet in een video. De opname is daarom zonder muziek, tenzij je eigen muziek kiest.')}`, { ok: T('Begin opname'), danger: true })) return;
     recBusy = true; const btn = $('#plRec'); btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Stop opname');
-    $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = true);
+    $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic,#plAgain').forEach(x => x.disabled = true);
     try {
       const res = await player.record(s => { if (s.phase === 'laden') busy(true, T('Kaart en beelden laden…'), s.p); else { busy(false); btn.innerHTML = `<span class="rec-dot" aria-hidden="true"></span>${T('Stop opname')} · ${Math.round(s.p * 100)}%`; } });
       busy(false); const a = document.createElement('a'); a.href = URL.createObjectURL(res.blob);
@@ -345,7 +384,7 @@
       toast(`${T('Video opgeslagen als')} .${res.ext}`);
     } catch (err) { busy(false); tell(err.message); }
     recBusy = false; btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>' + T('Opnemen als video');
-    $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic').forEach(x => x.disabled = false); player.pause();
+    $$('#plPrev,#plNext,#plPlay,#plSeek,#plStop,#plOrder,#plMusic,#plAgain').forEach(x => x.disabled = false); player.pause();
   };
   document.addEventListener('keydown', e => {
     if (pl.hidden || recBusy || document.querySelector('dialog.ask[open]') || /INPUT|SELECT/.test(e.target.tagName) && e.target.type !== 'range') return;
