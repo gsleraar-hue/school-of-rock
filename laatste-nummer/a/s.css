@@ -17,7 +17,7 @@ h1,h2,h3,.gr{font-weight:800;font-stretch:62%;line-height:.86;letter-spacing:-.0
 .mu div{padding:32px}.mu .vol div{width:calc(100% - 64px);max-width:3400px;margin:auto;padding:32px 0 40px}
 .mu h3{font-size:clamp(54px,7.4vw,124px)}.mu .vol h3{font-size:clamp(60px,13vw,220px)}.mu span{display:block;margin:.2em 0 4px;padding-top:14px;color:var(--m);font-weight:600;font-size:17px}.mu p{margin:0;max-width:34em}
 .mu a:hover img,.mu a:focus-visible img,.mu a.kl img{filter:none}.mu a:hover{color:var(--k)}.mu a:focus-visible{outline-offset:-5px}
-#lijst{scroll-margin-top:0}h2{font-size:clamp(54px,9vw,150px)}.kk{padding:110px 0 28px}
+#lijst{scroll-margin-top:0}h2{font-size:clamp(54px,9vw,150px)}.kk{padding:84px 0 28px}
 .kaart{height:min(78vh,680px);background:#2a2521;z-index:0}.kaart .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(1.25) contrast(.8) sepia(.25)}
 .leaflet-container{font:16px/1.4 Archivo,sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--k);color:#14110f;border-radius:0}.leaflet-popup-content a{color:#14110f;display:block;padding:3px 0}
 .pin{background:var(--m);color:#14110f;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
@@ -36,6 +36,6 @@ footer.w{display:flex;justify-content:space-between;align-items:center;gap:20px;
 @media(max-width:860px){.w,.mu .vol div,.br>.tx{width:calc(100% - 40px)}header.t nav{gap:16px}
 .op h1,[lang=en] .op h1{font-size:27vw}[lang=en] .op h1{font-size:33vw}.op .z{grid-template-columns:1fr;gap:12px;margin:22px auto 26px}.op .z a{font-size:18px;padding-top:9px;border-top-width:2px}
 .mu{grid-template-columns:minmax(0,1fr)}.mu a,.mu .vol a{height:78svh}.mu div{padding:20px}.mu h3,.mu .vol h3{font-size:19vw}.mu .vol div{padding:20px 0}
-.kk{padding:72px 0 20px}h2{font-size:18vw}.kaart{height:70svh}
+.kk{padding:72px 0 20px}h2{font-size:18vw}.kaart{height:58svh}
 .g,.br>.tx{display:block}.g{min-height:0}.g>.im{min-height:64svh}.br>.im{min-height:0;padding-top:68px}.g>.tx{padding:26px 20px 44px}.br>.tx{padding:26px 0 44px}.g h1,.br>.tx h1{font-size:21vw}.g h1.lang{font-size:16vw}
 .fv tr{display:block;border-top:1px solid var(--l);padding:12px 0}.fv td{display:block;border:0;padding:0}}
