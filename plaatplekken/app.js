@@ -285,7 +285,7 @@
     const h = location.hash.replace(/^#\/?/, ''); const [a, b] = h.split('/');
     if (h && !h.includes('/') && document.getElementById(h)) return; // ankers op de pagina
     const pk = document.body.dataset.plek;   // losse plekpagina (plek/<id>/): die plek tonen, andere routes op de voorpagina
-    if (pk && h && !(a === 'plek' && b === pk)) { location.href = location.pathname.replace(/plek\/[^/]+\/?$/, '') + location.hash; return; }
+    if (pk && location.hash.length > 1 && !(a === 'plek' && b === pk)) { location.replace(location.pathname.replace(/plek\/[^/]+\/?$/, '') + location.hash); return; }   // ook '#/' (Kaart, logo); replace houdt de terugknop heel
     if (pk && !h) { viewPlace(pk); $$('.nav a').forEach(x => x.classList.remove('on')); $$('.trip-toggle').forEach(syncToggle); return; }
     let nav = 'home';
     if (a === 'plek') { viewPlace(b); nav = ''; } else if (a === 'plekken') { viewList(); nav = 'plekken'; } else if (a === 'reis') { viewTrip(); nav = 'reis'; } else viewHome();
