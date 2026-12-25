@@ -54,11 +54,11 @@
     'Plaatplekken – waar de muziek werd gemaakt': 'Record Places – where the music was made',
     // verras me
     'Verras me': 'Surprise me', 'Geen idee waar je wilt beginnen? Dan kiezen wij een reis van acht plekken.': 'No idea where to start? We will pick a trip of eight places for you.',
-    'Londen': 'London', 'Verenigd Koninkrijk': 'United Kingdom', 'Nederland': 'The Netherlands', 'Platenhoezen': 'Album covers', 'Studio\'s': 'Studios', 'Vreemde plekken': 'Strange places',
+    'Londen': 'London', 'Verenigd Koninkrijk': 'United Kingdom', 'Nederland': 'The Netherlands', 'Platenhoezen': 'Album covers', 'Platenhoezen, deel 2': 'Album covers, part 2', 'Studio\'s': 'Studios', 'Vreemde plekken': 'Strange places',
     'Het zuiden van Amerika': 'The American South', 'Californië': 'California', 'Duitsland': 'Germany', 'Kriskras over de wereld': 'All over the world',
     'Op reis met Pink Floyd': 'On the road with Pink Floyd', 'Op reis met The Beatles': 'On the road with The Beatles', 'Waar Londen muziekgeschiedenis schreef': 'Where London made music history',
     'Waar de Britse muziekgeschiedenis werd gemaakt': 'Where British music history was made', 'Waar Nederland muziekgeschiedenis schreef': 'Where the Netherlands made music history',
-    'Waar de hoesfoto\'s zijn gemaakt': 'Where the album covers were shot', 'De studio\'s waar de platen zijn gemaakt': 'The studios where the records were made',
+    'Waar de hoesfoto\'s zijn gemaakt': 'Where the album covers were shot', 'Nog meer hoesfoto\'s en waar ze zijn gemaakt': 'More album covers and where they were shot', 'De studio\'s waar de platen zijn gemaakt': 'The studios where the records were made',
     'Muziek van plekken die nooit een studio waren': 'Music from places that were never a studio', 'Een roadtrip van Memphis naar New Orleans': 'A road trip from Memphis to New Orleans',
     'Een roadtrip van Folsom Prison naar San Diego': 'A road trip from Folsom Prison to San Diego', 'Een roadtrip van Hamburg naar Berlijn': 'A road trip from Hamburg to Berlin',
     'Waar New York muziekgeschiedenis schreef': 'Where New York made music history', 'Elke plek in een ander land': 'Every place in a different country',
