@@ -87,7 +87,7 @@
 
 # McKenzie
 - Band uit Chicago, Condon banjo, McKenzie sponsor, vier opnamen dec 1927 belangrijk voor Chicagostijl; data 8 en 16 dec; schrijvers; personeel; 1962 reünie Chicago and All That Jazz met Russell, Haggart, Teagarden; Teschemacher overleden 1932 — https://en.wikipedia.org/wiki/McKenzie_and_Condon%27s_Chicagoans
-- Nobody's Sweetheart: OKeh W82082, 16-12-1927, OKeh 40971 met Liza op de achterkant; Lanigan, Mezzrow personeel — https://adpprod2.library.ucsb.edu/index.php/matrix/refer/2000208741
+- Nobody's Sweetheart: OKeh W82082, 16-12-1927, OKeh 40971 met Liza op de achterkant; Lanigan, Mezzrow personeel — https://adp.library.ucsb.edu/index.php/matrix/refer/2000208741
 
 ## Twijfel
 - Invoernaam is alleen 'McKenzie'; aangenomen dat dit McKenzie and Condon's Chicagoans is op grond van het fragment 'Nobody's Sweetheart'. Controleer of de site hier niet een andere artiest bedoelt. Spelling Lanigan/Lannigan verschilt per bron. Luistertip over het om beurten overnemen van de melodie is een luisterbeschrijving en niet aan een bron getoetst.

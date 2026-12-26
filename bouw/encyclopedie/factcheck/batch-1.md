@@ -44,7 +44,7 @@
 - Beatles ontmoetten Dylan 28 augustus 1964, Hotel Delmonico, New York — https://faroutmagazine.co.uk/when-bob-dylan-met-the-beatles/ ; SoR Mixtape 3
 - Teksten Beatles persoonlijker daarna — SoR Mixtape 3; Harrison over Freewheelin' in https://en.wikipedia.org/wiki/Bob_Dylan
 - Boudewijn de Groot/Nijgh protestliedjes 'Dylanesque'; Nijgh vertaalde The Times They Are A-Changin' — https://en.wikipedia.org/wiki/Welterusten_mijnheer_de_president ; https://en.wikipedia.org/wiki/Lennaert_Nijgh
-- Springsteen speelde Chimes of Freedom in Oost-Berlijn 19 juli 1988 — SoR Magazine Rock achter het IJzeren Gordijn; https://en.wikipedia.org/wiki/Bruce_Springsteen_concert_in_East_Berlin
+- Springsteen speelde Chimes of Freedom in Oost-Berlijn 19 juli 1988 — SoR Magazine Rock achter het IJzeren Gordijn; https://en.wikipedia.org/wiki/Tunnel_of_Love_Express_Tour
 - Like a Rolling Stone: Al Kooper was gast (gitarist), niet bedoeld om te spelen; Hammondorgel; Dylan liet orgel luider mixen; opening met snareklap (Springsteen: "that snare shot") — https://en.wikipedia.org/wiki/Like_a_Rolling_Stone
 
 # Chuck Berry
@@ -113,7 +113,7 @@
 - Darkness 1978, The River 1980, Nebraska 1982 als demo's thuis in Colts Neck — https://en.wikipedia.org/wiki/Bruce_Springsteen
 - Born in the U.S.A. 1984: zeven top-tien-singles — https://en.wikipedia.org/wiki/Bruce_Springsteen
 - Titelnummer over vervreemde Vietnamveteraan; Reagan noemde hem september 1984 in Hammonton, Springsteen reageerde kritisch — https://en.wikipedia.org/wiki/Born_in_the_U.S.A._(song)
-- Oost-Berlijn 19 juli 1988, Chimes of Freedom — SoR Magazine; https://en.wikipedia.org/wiki/Bruce_Springsteen_concert_in_East_Berlin
+- Oost-Berlijn 19 juli 1988, Chimes of Freedom — SoR Magazine; https://en.wikipedia.org/wiki/Tunnel_of_Love_Express_Tour
 - The Rising 2002 over 11 september — https://en.wikipedia.org/wiki/Bruce_Springsteen
 - Born in the U.S.A.: riff Roy Bittan op Yamaha CS-80; gated-reverb-snare op drums Max Weinberg — https://en.wikipedia.org/wiki/Born_in_the_U.S.A._(song)
 

@@ -8,7 +8,7 @@ LET OP: niet live opgezocht in deze run (geen webtools); beweringen komen uit ke
 - Gangnam Style 1 miljard views dec 2012 — https://en.wikipedia.org/wiki/Gangnam_Style
 # Saxofoon
 - Sax geb. 1814 Dinant, Parijs 1842, patent 1846 — https://en.wikipedia.org/wiki/Adolphe_Sax
-- Body and Soul 1939; Ko-Ko 1945; Yakety Yak 1958 met King Curtis — https://en.wikipedia.org/wiki/Body_and_Soul_(1930_song) , https://en.wikipedia.org/wiki/Ko-Ko_(Charlie_Parker_composition) , https://en.wikipedia.org/wiki/Yakety_Yak
+- Body and Soul 1939; Ko-Ko 1945; Yakety Yak 1958 met King Curtis — https://en.wikipedia.org/wiki/Body_and_Soul_(1930_song) , https://en.wikipedia.org/wiki/Ko-Ko , https://en.wikipedia.org/wiki/Yakety_Yak
 # Elektrische gitaar
 - Rickenbacker/Beauchamp lapsteel jaren dertig; ES-150 1936; Christian/Goodman 1939, Solo Flight 1941; Telecaster 1950; Les Paul 1952 — https://en.wikipedia.org/wiki/Electric_guitar
 # Moog

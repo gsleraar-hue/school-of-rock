@@ -148,7 +148,7 @@ Alle URL's hieronder zijn daadwerkelijk geopend (WebFetch of via WebSearch-resul
 - Gemiddeld rond 90 bpm, Bristol, Ibiza — https://en.wikipedia.org/wiki/Downtempo
 - KLF Chill Out 5 feb 1990 — https://en.wikipedia.org/wiki/Chill_Out_(KLF_album) ; Blue Lines 1991 — https://en.wikipedia.org/wiki/Blue_Lines
 - Moon Safari 1998 — https://en.wikipedia.org/wiki/Moon_Safari ; Simple Things 2001, Destiny — https://en.wikipedia.org/wiki/Simple_Things_(Zero_7_album) ; Bonobo = Simon Green, Black Sands 2010 — https://en.wikipedia.org/wiki/Bonobo_(musician)
-- Café del Mar opende 1980, uitzicht op zonsondergang — zoekresultaat https://www.ibiza.cafedelmar.com/about
+- Café del Mar opende 1980, uitzicht op zonsondergang — zoekresultaat https://cafedelmar.com/about/
 - GECORRIGEERD: 'gesamplede baslijn' in Kiara niet bevestigd (BBC: 'oosterse strijkers met versneden beats').
 - Niet apart bevestigd: 'analoge synthesizers' bij Moon Safari, ongewijzigd (genre-algemeen).
 

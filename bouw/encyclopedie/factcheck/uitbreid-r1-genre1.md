@@ -102,7 +102,7 @@ Let op: gecontroleerd tegen mijn eigen kennis van de genoemde Wikipedia-pagina's
 # synthwave
 - Kavinsky Nightcall 2010; College/Electric Youth A Real Hero; Drive 2011, Johnny Jewel; OutRun 2013; Perturbator Future Club; Stranger Things 2016; Blinding Lights 2019 — https://en.wikipedia.org/wiki/Synthwave
 - Kavinsky Nightcall 2010; College/Electric Youth A Real Hero; Drive 2011, Johnny Jewel; OutRun 2013; Perturbator Future Club; Stranger Things 2016; Blinding Lights 2019 — https://en.wikipedia.org/wiki/Kavinsky
-- Kavinsky Nightcall 2010; College/Electric Youth A Real Hero; Drive 2011, Johnny Jewel; OutRun 2013; Perturbator Future Club; Stranger Things 2016; Blinding Lights 2019 — https://en.wikipedia.org/wiki/Nightcall_(Kavinsky_song)
+- Kavinsky Nightcall 2010; College/Electric Youth A Real Hero; Drive 2011, Johnny Jewel; OutRun 2013; Perturbator Future Club; Stranger Things 2016; Blinding Lights 2019 — https://en.wikipedia.org/wiki/Nightcall_(song)
 - Kavinsky Nightcall 2010; College/Electric Youth A Real Hero; Drive 2011, Johnny Jewel; OutRun 2013; Perturbator Future Club; Stranger Things 2016; Blinding Lights 2019 — https://en.wikipedia.org/wiki/Drive_(2011_film)
 - Kavinsky Nightcall 2010; College/Electric Youth A Real Hero; Drive 2011, Johnny Jewel; OutRun 2013; Perturbator Future Club; Stranger Things 2016; Blinding Lights 2019 — https://en.wikipedia.org/wiki/Blinding_Lights
 

@@ -151,7 +151,7 @@ if (exists(FC)) for (const f of Deno.readDirSync(FC)) {
   for (const regel of Deno.readTextFileSync(FC + f.name).split(/\r?\n/)) {
     const k = regel.match(/^#\s+(.+)$/); if (k) { kop = k[1].trim().toLowerCase(); continue; }
     if (!kop || /^(twijfel|mogelijke fout|niet gevonden)/i.test(kop)) continue;
-    for (const u0 of regel.match(/https?:\/\/(?:[^\s;,()]|\([^\s()]*\)|,(?=\S))+/g) || []) { const u = u0.replace(/[.:]+$/, ""); const l = BRONNEN.get(kop) || BRONNEN.set(kop, []).get(kop)!; if (!l.includes(u)) l.push(u); }
+    for (const u0 of regel.match(/https?:\/\/(?:[^\s;,()]|\([^\s()]*\)|,(?=\S))+/g) || []) { const u = /wikipedia\.org\/wiki\/\S*[._][A-Z]\.$/.test(u0) ? u0 : u0.replace(/[.:]+$/, ""); /* titels als M.P.G. houden hun punt */ const l = BRONNEN.get(kop) || BRONNEN.set(kop, []).get(kop)!; if (!l.includes(u)) l.push(u); }
   }
 }
 const bronNaam = (u: string) => {
@@ -342,7 +342,7 @@ function infobox(l: any) {
   }
   rows += rij(nt("In School of Rock", "In School of Rock"), mixtapes);
   if (!rows && !l.foto) return "";
-  const foto = !l.foto && l.tracklijst?.cover ? `<img src="${esc(hoes(l.tracklijst.cover))}" alt="${nt("Hoes van", "Cover of")} ${esc(l.name)}">` : l.foto ? `<img src="${BEELD}${esc(l.foto.src)}" alt="${esc(l.name)}"><div class="fcap">${esc(l.foto.maker).slice(0, 80)} · <a href="${esc(l.foto.bron)}" target="_blank" rel="noopener">${esc(l.foto.licentie)}</a></div>` : "";
+  const foto = !l.foto && l.tracklijst?.cover ? `<img src="${esc(hoes(l.tracklijst.cover))}" alt="${nt("Hoes van", "Cover of")} ${esc(l.name)}">` : l.foto ? `<img src="${BEELD}${esc(l.foto.src)}" alt="${esc(l.name)}"><div class="fcap">${esc(l.foto.maker).slice(0, 80)}${l.foto.bron ? ` · <a href="${esc(l.foto.bron)}" target="_blank" rel="noopener">${esc(l.foto.licentie)}</a>` : ""}</div>` : "";
   return `<aside class="info ${l.type}"><div class="kop">${esc(l.name)}</div>${foto}<table>${rows}</table></aside>`;
 }
 
