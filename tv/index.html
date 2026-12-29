@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo/a-cassette-tv.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="tv.css?v=4">
+<link rel="stylesheet" href="tv.css?v=7">
 </head>
 <body>
 <main id="tv" data-stand="start">
@@ -27,6 +27,7 @@
     <h1>De popgeschiedenis in clips</h1>
     <p id="vandaag" class="mono"></p>
     <button id="aan" class="knop" disabled>Zet SoRock TV aan</button>
+    <a class="knop open thuis" href="https://sorock.nl/">Terug naar sorock.nl</a>
     <p id="startfout" role="alert"></p>
   </section>
 
@@ -45,11 +46,12 @@
         <p id="mixtekst">Lees en luister verder in de mixtape bij deze aflevering.</p>
         <a id="mixtape" class="knop"></a>
         <button id="opnieuw" class="knop open">Kijk opnieuw</button>
+        <a class="knop open thuis" href="https://sorock.nl/">Terug naar sorock.nl</a>
       </div>
     </div>
     <div id="balk">
       <nav id="programma" aria-label="Programma"></nav>
-      <img src="logo/b-spoelen.svg" alt="SoRock TV" class="balk-logo">
+      <a class="logolink" href="https://sorock.nl/" title="Terug naar sorock.nl"><img src="logo/b-spoelen.svg" alt="SoRock TV: terug naar sorock.nl" class="balk-logo"></a>
       <div id="nu" aria-live="polite">
         <p id="soort" class="mono"></p>
         <p id="titel"></p>
@@ -62,6 +64,7 @@
         <button id="volgende" class="knop open">Volgende</button>
         <button id="uit" class="knop open">Zet uit</button>
         <button id="groot" class="knop open">Volledig scherm</button>
+        <a class="knop open thuis" href="https://sorock.nl/">Naar sorock.nl</a>
       </div>
     </div>
   </section>

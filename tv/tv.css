@@ -84,3 +84,10 @@ body{background:var(--ink);color:var(--paper);font:16px/1.5 var(--body)}
 @media (prefers-reduced-motion:reduce){#start,#einde,#aan{animation:none}}
 #einde{background:none;animation:none}#beeld:has(#einde:not([hidden])){background:none}
 @media (max-height:480px){#knoppen{gap:6px}#knoppen .knop{padding:5px 9px;font-size:14px}}
+#beeld:not(:has(#einde:not([hidden]))){box-shadow:0 0 0 10px var(--ink)}
+#uitzending{overflow-x:clip}#balk{position:relative;z-index:1}
+a.knop{text-decoration:none}.logolink{display:block;line-height:0}.logolink:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#start .thuis{background:var(--ink)}
+@media (max-height:480px){.kaart .knop{min-height:38px;padding:4px 14px;font-size:15px}#start .groot-logo{max-height:30vh}}
+@media (min-width:641px) and (max-width:1399px) and (max-aspect-ratio:17/10){#straks{display:none}#nu{min-width:220px}}
+#uitzending:has(#einde:not([hidden])) #knoppen .thuis{display:none}
