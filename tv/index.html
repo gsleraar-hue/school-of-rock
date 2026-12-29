@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SoRock TV | De popgeschiedenis in clips</title>
+<meta name="description" content="SoRock TV: de popgeschiedenis in clips. Een muziekzender met presentator, bij de mixtapes van School of Rock.">
+<link rel="canonical" href="https://sorock.nl/tv/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="School of Rock">
+<meta property="og:title" content="SoRock TV | De popgeschiedenis in clips">
+<meta property="og:description" content="Een muziekzender met presentator, bij de mixtapes van School of Rock. Zet SoRock TV aan.">
+<meta property="og:url" content="https://sorock.nl/tv/">
+<meta property="og:image" content="https://sorock.nl/tv/deel.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo/a-cassette-tv.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="tv.css?v=4">
+</head>
+<body>
+<main id="tv" data-stand="start">
+
+  <section id="start" class="kaart">
+    <img src="logo/a-cassette-tv.svg" alt="SoRock TV" class="groot-logo">
+    <h1>De popgeschiedenis in clips</h1>
+    <p id="vandaag" class="mono"></p>
+    <button id="aan" class="knop" disabled>Zet SoRock TV aan</button>
+    <p id="startfout" role="alert"></p>
+  </section>
+
+  <section id="uitzending" hidden>
+    <div id="beeld">
+      <!-- Er is steeds precies één laag zichtbaar. Nooit iets boven op #yt. -->
+      <video id="clip" class="laag" playsinline hidden></video>
+      <div id="yt" class="laag" hidden><div id="ytspeler"></div></div>
+      <div id="storing" class="laag" role="status" hidden>
+        <div class="balken" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="storingkop">Even een storing</p>
+        <p class="mono">De uitzending gaat zo verder</p>
+      </div>
+      <div id="einde" class="laag kaart" hidden>
+        <h2>Stay tuned, class!</h2>
+        <p id="mixtekst">Lees en luister verder in de mixtape bij deze aflevering.</p>
+        <a id="mixtape" class="knop"></a>
+        <button id="opnieuw" class="knop open">Kijk opnieuw</button>
+      </div>
+    </div>
+    <div id="balk">
+      <nav id="programma" aria-label="Programma"></nav>
+      <img src="logo/b-spoelen.svg" alt="SoRock TV" class="balk-logo">
+      <div id="nu" aria-live="polite">
+        <p id="soort" class="mono"></p>
+        <p id="titel"></p>
+        <p id="artiest"></p>
+      </div>
+      <p id="straks"></p>
+      <div id="knoppen">
+        <button id="verder" class="knop" hidden>Verder</button>
+        <button id="vorige" class="knop open">Vorige</button>
+        <button id="volgende" class="knop open">Volgende</button>
+        <button id="uit" class="knop open">Zet uit</button>
+        <button id="groot" class="knop open">Volledig scherm</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="speler.js?v=3"></script>
+</body>
+</html>

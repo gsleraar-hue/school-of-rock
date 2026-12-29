@@ -1,0 +1,17 @@
+{
+  "id": "jaren-80",
+  "titel": "De jaren 80",
+  "mixtape": { "titel": "Mixtape 7: De jaren 80", "url": "https://sorock.nl/mixtape/07.html" },
+  "items": [
+    { "type": "presentator", "bestand": "clips/jaren-80-1.mp4", "titel": "MTV gaat aan" },
+    { "type": "youtube", "videoId": "W8r-tXRLazs", "titel": "Video Killed the Radio Star", "artiest": "The Buggles", "jaar": "1979" },
+    { "type": "presentator", "bestand": "clips/jaren-80-2.mp4", "titel": "Van flop naar nummer 1" },
+    { "type": "youtube", "videoId": "djV11Xbc914", "titel": "Take On Me", "artiest": "a-ha", "jaar": "1985" },
+    { "type": "presentator", "bestand": "clips/jaren-80-3.mp4", "titel": "De deur gaat open" },
+    { "type": "youtube", "videoId": "Zi_XLOBDo_Y", "titel": "Billie Jean", "artiest": "Michael Jackson", "jaar": "1983" },
+    { "type": "youtube", "videoId": "qeMFqkcPYcg", "titel": "Sweet Dreams (Are Made of This)", "artiest": "Eurythmics", "jaar": "1983" },
+    { "type": "presentator", "bestand": "clips/jaren-80-4.mp4", "titel": "Dansen onder de bom" },
+    { "type": "youtube", "videoId": "Fpu5a0Bl8eY", "titel": "99 Luftballons", "artiest": "Nena", "jaar": "1983" },
+    { "type": "youtube", "videoId": "pO1HC8pHZw0", "titel": "Two Tribes", "artiest": "Frankie Goes to Hollywood", "jaar": "1984" }
+  ]
+}

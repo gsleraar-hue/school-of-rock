@@ -1,0 +1,86 @@
+:root{--ink:#1C1B19;--ink-2:#2A2825;--paper:#F7F3EA;--red:#D63A31;--red-deep:#A92C25;--yellow:#F2D500;--teal:#00BEC8;--pink:#FF3E8C;
+  --display:"Oswald","Arial Narrow",Arial,sans-serif;--body:"Inter","Segoe UI",Arial,sans-serif;--mono:"Space Mono","Courier New",monospace}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--ink);color:var(--paper);font:16px/1.5 var(--body)}
+#tv{min-height:100vh;min-height:100dvh;background:var(--ink);border-left:10px solid var(--yellow)}
+.mono{font-family:var(--mono);font-size:14px;color:var(--yellow)}
+.knop{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 20px;border:2px solid var(--yellow);border-radius:3px;
+  background:var(--yellow);color:var(--ink);font:600 17px/1.2 var(--display);text-decoration:none;cursor:pointer;white-space:nowrap}
+.knop.open{background:none;color:var(--paper);border-color:var(--paper)}
+.knop:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.knop:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.knop:disabled{opacity:.4;cursor:default;background:none;color:var(--paper);border-color:var(--paper)}#aan:disabled{background:var(--yellow);color:var(--ink)}
+.kaart{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;background:var(--red-deep)}
+
+/* startscherm */
+#start{min-height:100vh;min-height:100dvh}
+.groot-logo{width:min(420px,72vw);max-height:46vh}
+#start h1{font:600 clamp(26px,4.4vw,46px)/1.15 var(--display);text-wrap:balance}
+#aan{font-size:22px;padding:14px 30px;margin-top:8px}
+
+/* uitzending: titel en logo onder het beeld */
+#uitzending{display:grid;grid-template:auto 1fr/minmax(0,1fr);min-height:100vh;min-height:100dvh}
+#beeld{position:relative;justify-self:center;align-self:start;width:min(100%,calc((100vh - 172px)*16/9));aspect-ratio:16/9;min-height:200px;background:#000}
+.laag{position:absolute;inset:0;width:100%;height:100%}
+#clip{object-fit:contain;background:#000}
+#yt iframe,#ytspeler{display:block;width:100%;height:100%;border:0}
+#balk{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px 28px;padding:14px 24px;border-top:3px solid var(--yellow)}
+.balk-logo{width:170px;display:block}
+/* programmabalk: elk onderdeel is een knop, YouTube-video's zijn breder dan presentatorclips */
+#programma{grid-column:1/-1;display:flex;gap:4px;width:100%}
+#programma button{flex:1 1 0;min-width:0;height:32px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
+#programma button.video{flex-grow:2.5}
+#programma button::before{content:"";width:100%;height:8px;border-radius:2px;background:#6b675f}
+#programma button.geweest::before{background:var(--paper)}
+#programma button[aria-current]::before{height:14px;background:var(--yellow)}
+#programma button.stuk::before{background:var(--red)}
+#programma button:hover::before{height:20px}
+#programma button:focus-visible{outline:3px solid var(--red)}
+#titel{font:600 24px/1.2 var(--display)}
+#artiest{font-size:16px}
+#straks{font-size:14px;max-width:26ch}
+#straks b{display:block;font:400 14px var(--mono);color:var(--yellow)}
+#knoppen{display:flex;gap:10px;flex-wrap:wrap}
+
+#storing{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--ink)}
+.balken{display:flex;width:100%;height:58%;margin-bottom:auto}
+.balken i{flex:1}
+.balken i:nth-child(1){background:var(--paper)}.balken i:nth-child(2){background:var(--yellow)}.balken i:nth-child(3){background:#E08A1E}
+.balken i:nth-child(4){background:var(--red)}.balken i:nth-child(5){background:var(--red-deep)}.balken i:nth-child(6){background:#55524C}
+.storingkop{font:600 clamp(24px,4vw,48px)/1.2 var(--display)}
+#storing .mono{margin-bottom:auto}
+#einde h2{font:700 clamp(28px,5vw,64px)/1.1 var(--display)}
+
+/* breed scherm of liggende telefoon: titel en logo naast het beeld */
+@media (min-aspect-ratio:17/10) and (min-width:640px){
+  #uitzending{grid-template:1fr/minmax(0,1fr) clamp(190px,20vw,320px)}
+  #beeld{align-self:center;width:min(100%,calc(100vh*16/9))}
+  #balk{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(8px,3vh,28px);border-top:0;border-left:3px solid var(--yellow);padding:12px 20px}
+  .balk-logo{width:100%}
+}
+@media (max-width:900px) and (max-aspect-ratio:17/10){
+  #balk{grid-template-columns:1fr;align-content:start;gap:16px;padding:18px}
+  #tv{border-left-width:0}
+}
+@media (max-height:480px){#knoppen .knop{min-height:40px;padding:6px 12px;font-size:15px}#balk{gap:6px!important}#straks{display:none}#titel{font-size:19px}.kaart{gap:8px;padding:10px}.groot-logo{max-height:38vh}}
+/* de speler van een telefoon is klein: eindkaart mag dan doorlopen */
+@media (max-width:640px) and (max-aspect-ratio:17/10){#beeld:has(#einde:not([hidden])){aspect-ratio:auto}#einde{position:static;height:auto;padding:32px 20px}}
+
+/* jaren 90-achtergrond: om de speler heen, nooit eroverheen */
+#start,#einde,#uitzending{background:var(--teal) url(patroon.svg) 0 0/480px}
+#start,#einde{animation:schuif 24s linear infinite}
+@keyframes schuif{to{background-position:480px 480px}}
+#start h1,#einde h2{background:var(--ink);padding:.12em .45em .2em;box-shadow:9px 9px 0 var(--pink)}
+#vandaag,#mixtekst{background:var(--ink);padding:6px 14px;font-size:16px}
+#start .knop,#einde .knop{box-shadow:6px 6px 0 var(--ink)}
+#einde .knop.open{background:var(--ink)}
+#einde .knop:hover,#start .knop:hover{background:var(--paper);color:var(--ink)}
+#aan{animation:tik 1.6s steps(2,jump-none) infinite}
+@keyframes tik{50%{transform:rotate(-1.5deg) scale(1.03)}}
+#balk{background:var(--ink);border-image:repeating-linear-gradient(90deg,var(--yellow) 0 60px,var(--pink) 60px 120px,var(--teal) 120px 180px,#6A3DBE 180px 240px) 8;border-top-width:8px}
+.balken i:nth-child(2){background:var(--yellow)}.balken i:nth-child(3){background:var(--teal)}.balken i:nth-child(4){background:var(--pink)}.balken i:nth-child(5){background:#6A3DBE}.balken i:nth-child(6){background:var(--red)}
+@media (min-aspect-ratio:17/10) and (min-width:640px){#balk{border-image:repeating-linear-gradient(var(--yellow) 0 60px,var(--pink) 60px 120px,var(--teal) 120px 180px,#6A3DBE 180px 240px) 8;border-left-width:8px;border-top-width:0}}
+@media (prefers-reduced-motion:reduce){#start,#einde,#aan{animation:none}}
+#einde{background:none;animation:none}#beeld:has(#einde:not([hidden])){background:none}
+@media (max-height:480px){#knoppen{gap:6px}#knoppen .knop{padding:5px 9px;font-size:14px}}
