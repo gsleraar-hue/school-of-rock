@@ -116,39 +116,4 @@
   <p class="group-label">Tot nu</p>
   <div class="shelf one"><a class="mt" href="mixtape/13.html"><div class="ph" style="background-image:url('https://sorock.nl/img/04daa667614a55.jpg')"><span class="num">13</span></div><div class="body"><small>Mixtape 13</small><b>Van cassette tot cloud</b><p>Van de laatste echte gitaarstrijd tot de playlist: hoe de drager verdween en de muziek overal kwam.</p></div></a></div>
 </section>
-</main><footer class="sitefoot"><div class="wrap"><p>School of Rock · De geschiedenis van popmuziek in mixtapes · Jan-Wolter Smit · ArtEZ University of the Arts</p><p><a href="./pdf/school-of-rock-reader.pdf">Download de reader (pdf)</a><!--seo--> · <a href="film/kaart.html">Filmmuziekkaart</a><!--/seo--> · <a href="https://www.youtube.com/@sorocknl" target="_blank" rel="noopener">YouTube-kanaal</a> · <a href="https://open.spotify.com/user/janwsmit" target="_blank" rel="noopener">Playlists op Spotify</a></p></div></footer><!--ei--><style>
-  .hero .cassette { z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .hero .ant { position: absolute; z-index: 2; overflow: visible; pointer-events: none; }
-  .hero .ant line { stroke: #F2D500; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset .25s ease-out; }
-  .hero .ant circle { fill: #F2D500; opacity: 0; transition: opacity .1s .2s; }
-  .hero .ant .uit line { stroke-dashoffset: 0; }
-  .hero .ant .uit circle { opacity: 1; }
-  #tvflits { position: fixed; inset: 0; z-index: 9999; background: #F7F3EA; animation: tvaan .45s cubic-bezier(.6,0,.2,1) both; }
-  @keyframes tvaan { 0% { transform: scale(0,.006); } 45% { transform: scale(1,.006); } 100% { transform: none; } }
-  @media (prefers-reduced-motion: reduce) { #tvflits { animation: none; } .hero .ant * { transition: none; } }
-</style><script>
-(function () {
-  var c = document.querySelector('.hero .cassette'), n = 0, svg;
-  if (!c) return;
-  function plaats() {
-    if (!svg) return;
-    svg.style.left = c.offsetLeft + 'px'; svg.style.width = c.offsetWidth + 'px';
-    svg.style.height = c.offsetWidth * .4 + 'px'; svg.style.top = c.offsetTop + c.offsetHeight * TOP - c.offsetWidth * .4 + 'px';
-  }
-  var TOP = 0.245;
-  function reset() { n = 0; if (svg) svg.remove(); svg = null; var f = document.getElementById('tvflits'); if (f) f.remove(); }
-  c.addEventListener('click', function () {
-    if (n > 2) return;
-    n++;
-    if (!svg) {
-      c.insertAdjacentHTML('afterend', '<svg class="ant" viewBox="0 0 100 40" aria-hidden="true"><g><line x1="42" y1="40" x2="27" y2="14"/><circle cx="27" cy="14" r="4.5"/></g><g><line x1="58" y1="40" x2="73" y2="14"/><circle cx="73" cy="14" r="4.5"/></g></svg>');
-      svg = c.nextElementSibling; plaats(); svg.getBoundingClientRect();
-    }
-    if (n < 3) { svg.children[n - 1].setAttribute('class', 'uit'); return; }
-    var f = document.createElement('div'); f.id = 'tvflits'; document.body.appendChild(f);
-    setTimeout(function () { location.href = 'tv/'; }, 480);
-  });
-  addEventListener('resize', plaats);
-  addEventListener('pageshow', function (e) { if (e.persisted) reset(); });
-})();
-</script><!--/ei--></body></html>
+</main><footer class="sitefoot"><div class="wrap"><p>School of Rock · De geschiedenis van popmuziek in mixtapes · Jan-Wolter Smit · ArtEZ University of the Arts</p><p><a href="./pdf/school-of-rock-reader.pdf">Download de reader (pdf)</a><!--seo--> · <a href="film/kaart.html">Filmmuziekkaart</a><!--/seo--> · <a href="https://www.youtube.com/@sorocknl" target="_blank" rel="noopener">YouTube-kanaal</a> · <a href="https://open.spotify.com/user/janwsmit" target="_blank" rel="noopener">Playlists op Spotify</a></p></div></footer></body></html>
